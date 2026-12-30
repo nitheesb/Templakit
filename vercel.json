@@ -8,17 +8,6 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "templakit.vercel.app"
-        }
-      ],
-      "destination": "https://kits.nithees.cv/:path*",
-      "permanent": true
-    },
-    {
       "source": "/(templates|pricing|about|success)",
       "destination": "/",
       "permanent": false
