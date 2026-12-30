@@ -1,0 +1,51 @@
+{
+  "slug": "guard-hooks",
+  "title": "Guard hooks",
+  "kind": "Hooks",
+  "line": "Stop common destructive commands and secret file reads before they run.",
+  "why": "PreToolUse hooks run before a tool call, and exit code 2 blocks it and tells Claude why. The scripts use only the standard library and block when they cannot read their input. This is pattern matching: a seat belt, not a security boundary.",
+  "install": [
+    {
+      "text": "Copy the .claude folder into your project. If you have a .claude/settings.json, merge the permissions and hooks keys."
+    },
+    {
+      "text": "Run the tests.",
+      "code": "python3 .claude/hooks/test_guard_hooks.py"
+    },
+    {
+      "text": "Start Claude Code and check the hooks are listed under /hooks.",
+      "code": "claude"
+    }
+  ],
+  "needs": [
+    "Claude Code 2.1.295 or later",
+    "Python 3.9 or later, as python3",
+    "git, for the tests"
+  ],
+  "files": [
+    {
+      "path": ".claude/settings.json",
+      "note": "Registers both hooks and adds Read deny rules"
+    },
+    {
+      "path": ".claude/hooks/guard_commands.py",
+      "note": "Blocks destructive shell commands"
+    },
+    {
+      "path": ".claude/hooks/guard_secrets.py",
+      "note": "Blocks reading or editing secret files"
+    },
+    {
+      "path": ".claude/hooks/shell_words.py",
+      "note": "Splits a command line for both guards"
+    },
+    {
+      "path": ".claude/hooks/test_guard_hooks.py",
+      "note": "Feeds sample hook JSON to the guards"
+    },
+    {
+      "path": ".claude/hooks/README.md",
+      "note": "What is blocked and what gets through"
+    }
+  ]
+}

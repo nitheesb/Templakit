@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found — Templakit" description="There is nothing at this address." noindex bodyClass="kit lost" style="--ground:#d81e1e;--c:#f2f1ec;--on:#fff;--ink:#fff">
+  <main id="main"><header class="khero"><p class="word" aria-hidden="true"><span>404</span></p><img class="shot" src="/shots/hook.webp" width="1000" height="1000" alt="A loose robot arm" /><div class="khero__t"><h1>This part is missing</h1><p class="line">There is nothing at this address.</p><p class="go"><a class="btn" href="/">Back to the kits</a></p></div></header></main>
+  <script>import { fitWords } from '../scripts/fit'; fitWords(); document.fonts.ready.then(fitWords); addEventListener('resize', fitWords);</script>
+</Base>

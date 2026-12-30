@@ -1,0 +1,39 @@
+{
+  "slug": "ops-skills",
+  "title": "Ops skills",
+  "kind": "Skills",
+  "line": "Review a diff, check a Terraform plan and draft a blameless postmortem.",
+  "why": "A skill loads only when it is used, so the checklist costs little context until you need it. Each one states what not to do, such as applying a plan or inventing an incident time.",
+  "install": [
+    {
+      "text": "Copy the folders under .claude/skills into your project, or into ~/.claude/skills for all projects."
+    },
+    {
+      "text": "Run one by name.",
+      "code": "/review-diff main\n/terraform-plan-review plan.json\n/write-postmortem notes.txt"
+    }
+  ],
+  "needs": [
+    "Claude Code",
+    "git, for review-diff",
+    "Terraform, only to read binary plan files"
+  ],
+  "files": [
+    {
+      "path": ".claude/skills/review-diff/SKILL.md",
+      "note": "Reviews changes for bugs and operational risk"
+    },
+    {
+      "path": ".claude/skills/terraform-plan-review/SKILL.md",
+      "note": "Finds destructive or exposed resources in a plan"
+    },
+    {
+      "path": ".claude/skills/write-postmortem/SKILL.md",
+      "note": "Blameless postmortem from your notes"
+    },
+    {
+      "path": ".claude/skills/write-postmortem/template.md",
+      "note": "The headings the postmortem follows"
+    }
+  ]
+}

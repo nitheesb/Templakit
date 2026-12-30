@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://templakit.vercel.app/sitemap-index.xml

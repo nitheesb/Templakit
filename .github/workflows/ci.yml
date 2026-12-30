@@ -1,0 +1,22 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request: { branches: [main] }
+permissions: { contents: read }
+concurrency: { group: 'ci-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx astro check
+      - run: npm run build
+      - run: python3 content/kits/guard-hooks/files/.claude/hooks/test_guard_hooks.py
+      - run: python3 content/kits/agent-crew/files/.claude/hooks/test_kubectl_readonly.py
+      - run: pip install -r content/kits/mcp-server-starter/files/mcp-server/requirements.txt && python3 -m pytest content/kits/mcp-server-starter/files/mcp-server
+      # Stops on high or critical advisories in what visitors get.
+      - run: npm audit --omit=dev --audit-level=high

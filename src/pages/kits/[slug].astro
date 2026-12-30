@@ -1,0 +1,42 @@
+---
+import { Code } from 'astro:components';
+import Base from '../../layouts/Base.astro';
+import Foot from '../../components/Foot.astro';
+import { kits, langOf, type FullKit } from '../../data/kits';
+export const getStaticPaths = () => kits.map((kit, i) => ({ params: { slug: kit.slug }, props: { kit, next: kits[(i + 1) % kits.length] } }));
+const { kit, next } = Astro.props as { kit: FullKit; next: FullKit };
+const url = `https://templakit.vercel.app/kits/${kit.slug}`;
+const schema = [
+  { '@type': 'SoftwareSourceCode', '@id': `${url}#kit`, name: kit.title, description: kit.line, url, license: 'https://opensource.org/license/mit', isAccessibleForFree: true, author: { '@type': 'Person', '@id': 'https://nithees.cv/#person', name: 'Nithees Balaji Mohan', url: 'https://nithees.cv' } },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Templakit', item: 'https://templakit.vercel.app/' }, { '@type': 'ListItem', position: 2, name: kit.title, item: url }] },
+];
+---
+<Base title={`${kit.title}: free ${kit.kind} kit for Claude — Templakit`} description={kit.line} image={`/og/${kit.slug}.jpg`} imageAlt={`${kit.title}: ${kit.look.piece.toLowerCase()} of the robot`} schema={schema} bodyClass="kit" style={`--ground:${kit.look.ground};--c:${kit.look.color};--on:${kit.look.ink};--ink:${kit.look.ink}`}>
+  <main id="main">
+    <header class="khero">
+      <p class="word" aria-hidden="true"><span>{kit.look.word}</span></p>
+      <canvas id="part" data-kit={kit.slug} aria-hidden="true"></canvas>
+      <img class="shot" src={`/shots/${kit.look.part}.webp`} width="1000" height="1000" alt={`${kit.look.piece} of the robot, in plastic`} />
+      <div class="khero__t"><h1>{kit.title}</h1><p class="line">{kit.line}</p><p class="go"><a class="btn" href={kit.zip} download>Download zip</a><a class="dl" href="#files">See the files</a></p></div>
+    </header>
+    <div class="kbody">
+      <section aria-labelledby="h-why"><h2 id="h-why">Why it is built this way</h2><div><p>{kit.why}</p>{kit.needs.length > 0 && <><h3>You need</h3><ul class="needs">{kit.needs.map((n) => <li>{n}</li>)}</ul></>}</div></section>
+      <section aria-labelledby="h-in"><h2 id="h-in">Install</h2><ol class="steps">{kit.install.map((s) => <li><p>{s.text}</p>{s.code && <div class="code"><button type="button" data-copy>Copy</button><Code code={s.code} lang="bash" theme="github-dark-default" /></div>}</li>)}</ol></section>
+      <section aria-labelledby="files" class="files"><h2 id="files">Files</h2><div>{kit.files.map((f, i) => (
+        <details open={i === 0}><summary><span class="fp">{f.path}</span><span class="fn">{f.note}</span></summary><div class="code"><button type="button" data-copy>Copy</button><Code code={f.code.trimEnd()} lang={langOf(f.path)} theme="github-dark-default" /></div></details>
+      ))}</div></section>
+    </div>
+    <a class="knext" href={`/kits/${next.slug}`} style={`--ground:${next.look.ground};--c:${next.look.color};--on:${next.look.ink}`}><span>Next kit</span><strong>{next.title}</strong><img src={`/shots/${next.look.part}.webp`} width="1000" height="1000" loading="lazy" alt="" /></a>
+    <Foot />
+  </main>
+  <script>
+    import '../../gl/kit';
+    import { fitWords } from '../../scripts/fit';
+    fitWords(); document.fonts.ready.then(fitWords); addEventListener('resize', fitWords);
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) b.addEventListener('click', async () => {
+      const t = b.parentElement!.querySelector('pre')!.textContent ?? '';
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
+      setTimeout(() => (b.textContent = 'Copy'), 1800);
+    });
+  </script>
+</Base>

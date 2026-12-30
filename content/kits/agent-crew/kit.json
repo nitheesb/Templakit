@@ -1,0 +1,51 @@
+{
+  "slug": "agent-crew",
+  "title": "Agent crew",
+  "kind": "Subagents",
+  "line": "Three subagents for Kubernetes debugging, tests and documentation.",
+  "why": "Each subagent has only the tools its job needs and returns a short summary, keeping noisy output out of your session. The Kubernetes one is limited by a hook that allows a short list of read-only commands.",
+  "install": [
+    {
+      "text": "Copy the .claude folder into your project."
+    },
+    {
+      "text": "Test the kubectl hook.",
+      "code": "python3 .claude/hooks/test_kubectl_readonly.py"
+    },
+    {
+      "text": "Start Claude Code, accept the folder trust dialog, and ask for a subagent by name.",
+      "code": "claude"
+    }
+  ],
+  "needs": [
+    "Claude Code 2.1.295 or later",
+    "Python 3.9 or later, as python3",
+    "kubectl, for k8s-debugger"
+  ],
+  "files": [
+    {
+      "path": ".claude/agents/k8s-debugger.md",
+      "note": "Read-only Kubernetes diagnosis"
+    },
+    {
+      "path": ".claude/agents/test-writer.md",
+      "note": "Writes and runs tests, reports bugs"
+    },
+    {
+      "path": ".claude/agents/docs-keeper.md",
+      "note": "Keeps docs in line with the code"
+    },
+    {
+      "path": ".claude/hooks/kubectl_readonly.py",
+      "note": "Allow-list of read-only kubectl commands"
+    },
+    {
+      "path": ".claude/hooks/test_kubectl_readonly.py",
+      "note": "Tests for the allow-list"
+    },
+    {
+      "path": ".claude/agents-README.md",
+      "note": "When a subagent helps and when it does not"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+2026-01-12T09:00:01Z INFO  api started on :8080
+2026-01-12T09:00:05Z INFO  connected to postgres
+2026-01-12T09:02:11Z WARN  pool usage high: 18/20
+2026-01-12T09:02:14Z ERROR request failed: connection pool exhausted

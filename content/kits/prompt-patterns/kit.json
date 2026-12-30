@@ -1,0 +1,39 @@
+{
+  "slug": "prompt-patterns",
+  "title": "Prompt patterns",
+  "kind": "Prompts",
+  "line": "Four prompts for extraction, grading, planning and log triage.",
+  "why": "Each prompt separates instructions from input with tags, so pasted text is treated as data. Each one says what to do when information is missing, which is where prompts most often go wrong.",
+  "install": [
+    {
+      "text": "Copy the prompt block from the file you need."
+    },
+    {
+      "text": "Replace every {{placeholder}} with your own values."
+    },
+    {
+      "text": "Run it on a case where you know the answer before relying on it."
+    }
+  ],
+  "needs": [
+    "Any chat or API client for a language model"
+  ],
+  "files": [
+    {
+      "path": "extract-json.md",
+      "note": "Free text to JSON that matches your schema"
+    },
+    {
+      "path": "rubric-grader.md",
+      "note": "Pass or fail scoring against checkable criteria"
+    },
+    {
+      "path": "plan-then-act.md",
+      "note": "Plan, wait for approval, act, stop on trouble"
+    },
+    {
+      "path": "log-triage.md",
+      "note": "Find the first real failure in a long log"
+    }
+  ]
+}

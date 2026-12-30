@@ -1,0 +1,40 @@
+{
+  "slug": "ci-runner",
+  "title": "CI runner",
+  "kind": "CI",
+  "line": "Review pull requests and answer @claude mentions from GitHub Actions.",
+  "why": "Review and mentions are separate workflows, so the review can run with a short list of allowed tools. GITHUB_TOKEN is read-only, but the Claude GitHub App token can comment and push, so protect your main branch.",
+  "install": [
+    {
+      "text": "Install the Claude GitHub App on your repository: https://github.com/apps/claude"
+    },
+    {
+      "text": "Add your API key as a repository secret named ANTHROPIC_API_KEY.",
+      "code": "gh secret set ANTHROPIC_API_KEY"
+    },
+    {
+      "text": "Copy .github/workflows into your repository and merge it to the default branch."
+    },
+    {
+      "text": "Open a pull request, or comment @claude on one."
+    }
+  ],
+  "needs": [
+    "A GitHub repository you administer",
+    "A Claude API key or subscription token"
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/claude-review.yml",
+      "note": "Reviews pull requests with inline comments"
+    },
+    {
+      "path": ".github/workflows/claude-mention.yml",
+      "note": "Answers @claude in comments"
+    },
+    {
+      "path": ".github/workflows/README.md",
+      "note": "Secret, permissions and cost"
+    }
+  ]
+}

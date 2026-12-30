@@ -1,0 +1,55 @@
+{
+  "slug": "mcp-server-starter",
+  "title": "MCP starter",
+  "kind": "MCP",
+  "line": "Give Claude Code an endpoint check and a safe log tail, both read-only.",
+  "why": "The log tool takes a name from an allow-list, never a path, so there is nothing to traverse. The server is one file with a test that starts it over stdio, so you can change it and know it still works.",
+  "install": [
+    {
+      "text": "Copy mcp-server/ and .mcp.json into your project root. Merge if you already have a .mcp.json."
+    },
+    {
+      "text": "Create a virtual environment and install the pinned packages.",
+      "code": "python3 -m venv .venv\n.venv/bin/pip install -r mcp-server/requirements.txt"
+    },
+    {
+      "text": "Run the tests.",
+      "code": ".venv/bin/python -m pytest mcp-server"
+    },
+    {
+      "text": "Start Claude Code in the project root, approve the server, then check it with /mcp.",
+      "code": "claude"
+    }
+  ],
+  "needs": [
+    "Python 3.11 or later",
+    "Claude Code",
+    "openssl, for the tests only"
+  ],
+  "files": [
+    {
+      "path": "mcp-server/server.py",
+      "note": "The server with check_endpoint and tail_log"
+    },
+    {
+      "path": "mcp-server/test_server.py",
+      "note": "Starts the server over stdio and calls both tools"
+    },
+    {
+      "path": "mcp-server/requirements.txt",
+      "note": "Pinned versions of mcp and pytest"
+    },
+    {
+      "path": "mcp-server/sample.log",
+      "note": "A small log to try tail_log on"
+    },
+    {
+      "path": "mcp-server/README.md",
+      "note": "Setup, the log allow-list and the limits"
+    },
+    {
+      "path": ".mcp.json",
+      "note": "Project-scoped server declaration"
+    }
+  ]
+}

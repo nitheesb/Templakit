@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Foot from '../components/Foot.astro';
+import { kits } from '../data/kits';
+const url = 'https://templakit.vercel.app';
+const schema = [
+  { '@type': 'WebSite', '@id': `${url}/#website`, url: `${url}/`, name: 'Templakit', inLanguage: 'en', author: { '@id': 'https://nithees.cv/#person' } },
+  { '@type': 'Person', '@id': 'https://nithees.cv/#person', name: 'Nithees Balaji Mohan', url: 'https://nithees.cv' },
+  { '@type': 'ItemList', name: 'Kits for Claude Code and agents', itemListElement: kits.map((k, i) => ({ '@type': 'ListItem', position: i + 1, name: k.title, url: `${url}/kits/${k.slug}` })) },
+];
+---
+<Base title="Templakit: free kits for Claude Code and agents" description="Six free, tested kits for Claude Code and agents: prompts, an MCP server, guard hooks, ops skills, a CI runner and a crew of subagents. Copy the files or download them." schema={schema} bodyClass="home">
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  <div class="floods" aria-hidden="true">
+    {kits.map((k) => <div class="flood" style={`background:${k.look.ground};color:${k.look.color}`}><p class="word"><span>{k.look.word}</span></p></div>)}
+    <div class="flood" style="background:#ffc21a;color:#14110f"></div>
+  </div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <main id="main">
+    <section class="beat beat--hero" data-beat style="--on:#14110f">
+      <div class="panel on">
+        <h1><span class="ln"><span>Templakit</span></span></h1>
+        <p class="lede">Free kits for Claude Code and agents. Snap one off, drop it in your repo.</p>
+        <p class="go"><a class="btn" href="#kits">See all six kits</a><span class="cue">Scroll to take it apart</span></p>
+      </div>
+      <img class="shot" src="/shots/frame.webp" width="1200" height="1000" alt="Six robot parts in bright plastic, still attached to a white moulded frame" />
+    </section>
+    {kits.map((k) => (
+      <section class="beat" id={k.slug} data-beat style={`--on:${k.look.ink};--ground:${k.look.ground};--c:${k.look.color}`} aria-labelledby={`t-${k.slug}`}>
+        <div class="panel">
+          <p class="piece"><span class="ln"><span>{k.look.piece}</span></span></p>
+          <h2 id={`t-${k.slug}`}><span class="ln"><span>{k.title}</span></span></h2>
+          <p class="line">{k.line}</p>
+          <p class="go"><a class="btn" href={`/kits/${k.slug}`}>Open the kit</a><a class="dl" href={k.zip} download>Download zip</a></p>
+        </div>
+        <img class="shot" src={`/shots/${k.look.part}.webp`} width="1000" height="1000" loading="lazy" alt={`${k.look.piece} of the robot, in plastic`} />
+      </section>
+    ))}
+    <section class="beat beat--end" data-beat style="--on:#14110f;--ground:#ffc21a" aria-labelledby="t-end">
+      <div class="panel">
+        <h2 id="t-end"><span class="ln"><span>All six </span></span><span class="ln"><span>together</span></span></h2>
+        <p class="line">One repo can hold every kit at once. Each works without the others too.</p>
+        <p class="go"><button type="button" class="btn" data-burst>Take it apart</button></p>
+      </div>
+      <img class="shot" src="/shots/robot.webp" width="1000" height="1200" loading="lazy" alt="The six parts put together: a robot with a hook for one hand and a gripper for the other" />
+    </section>
+    <section class="list" id="kits" aria-labelledby="t-kits">
+      <h2 id="t-kits">All kits</h2>
+      <ul>
+        {kits.map((k) => (
+          <li style={`--ground:${k.look.ground};--c:${k.look.color};--on:${k.look.ink}`}>
+            <a href={`/kits/${k.slug}`}><span class="nm">{k.title}</span><span class="ds">{k.line}</span><span class="kd">{k.kind}</span><img src={`/shots/${k.look.part}.webp`} width="1000" height="1000" loading="lazy" alt="" /></a>
+          </li>
+        ))}
+      </ul>
+      <Foot />
+    </section>
+  </main>
+  <nav class="ticks" aria-label="Parts">
+    <a href="#main"><span>Start</span></a>{kits.map((k) => <a href={`#${k.slug}`}><span>{k.title}</span></a>)}<a href="#t-end"><span>All together</span></a>
+  </nav>
+  <script>import '../gl/home';</script>
+</Base>
