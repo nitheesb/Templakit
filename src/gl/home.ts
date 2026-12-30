@@ -5,7 +5,6 @@ import { BODY, CELLS, makeFrame, makePart } from './parts';
 import { canDraw, clamp, lerp, params, ss, Stage } from './stage';
 import { LOOKS } from '../data/looks';
 import { snapSound } from '../scripts/sound';
-import { fitWords } from '../scripts/fit';
 
 const html = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = params.has('still');
 const plain = () => { html.classList.remove('live'); html.classList.add('plain'); };
@@ -92,7 +91,7 @@ function start() {
 
     // The frame: in front in the opening, then it hangs at the top edge and slides along to the next part.
     const lead = e.slice(1, N + 1).reduce((a, v) => a + v, 0), up = ss(0.15, 1, e[1]!), coming = e.findIndex((v, i) => i > 0 && v > 0 && v < 1), cv = coming < 0 ? 1 : e[coming]!, hang = coming > 0 && coming <= N ? (coming === 1 ? 1 : ss(0, 0.16, cv)) * (1 - ss(0.4, 0.72, cv)) : 0, out = up * (1 - hang), next = Math.min(N - 1, Math.max(0, lead - 0.35)), a = LOOKS[Math.floor(next)]!, b = LOOKS[Math.min(N - 1, Math.floor(next) + 1)]!, mixK = ss(0.1, 0.9, next % 1);
-    const fitF = nw ? (vw * 0.94) / 7.4 : Math.min((vw * 0.6) / 7.4, (vhU * 0.58) / 5.4), hx = nw ? 0 : vw * 0.14, hy = nw ? vhU * 0.1 : vhU * 0.1;
+    const fitF = nw ? Math.min((vw * 0.94) / 7.4, (vhU * 0.4) / 5.4) : Math.min((vw * 0.6) / 7.4, (vhU * 0.58) / 5.4), hx = nw ? 0 : vw * 0.14, hy = nw ? vhU * 0.17 : vhU * 0.1;
     const cellX = lerp(CELLS[a.part][0], CELLS[b.part][0], mixK), fs = lerp(fitF, nw ? 0.5 : 0.72, up), grow = 1, swing = still ? 0 : Math.pow(1 - intro, 3);
     frame.scale.setScalar(fs * grow);
     frame.position.set(lerp(hx, (nw ? 0 : vw * 0.19) - cellX * fs, up), lerp(hy, vhU * 0.5 + fs * 1.1, up) + out * 4.5, lerp(0, -2.2, up));
@@ -154,12 +153,11 @@ function start() {
     eyeMat.forEach((m) => m.color.copy(OFF).lerp(LIT, Math.max(awake, focus))); blink -= dt; if (blink < -0.13) blink = 2 + Math.random() * 3;
     const eyes = parts[0]!.eyes!; eyes.scale.y = blink < 0 && !still ? 0.12 : 1; eyes.position.x = ptr.x * 0.06; eyes.position.y = 0.03 + ptr.y * 0.03;
 
-    // The colour floods out from the part as it snaps off; its word is printed in the same ink as the part.
+    // The colour floods out from the part as it snaps off.
     floods.forEach((f, i) => {
       const v = e[i + 1]!, on = v > 0.28 && (e[i + 2] ?? 0) < 1 && gone < 1; f.style.visibility = on ? 'visible' : 'hidden'; if (!on) return;
       tmp.copy(st[Math.min(i, N - 1)]!.p).project(stage.camera); const x = i === N ? (nw ? 50 : 67) : clamp(tmp.x / 2 + 0.5, 0.1, 0.9) * 100, yy = i === N ? 60 : clamp(0.5 - tmp.y / 2, 0.05, 0.9) * 100;
       const k = ss(0.28, 0.9, v); f.style.clipPath = k >= 1 ? 'none' : `circle(${(k * 125).toFixed(2)}% at ${x.toFixed(1)}% ${yy.toFixed(1)}%)`;
-      const wd = f.firstElementChild as HTMLElement | null; if (wd && !calm) { const o = ss(0.4, 1, v), l = e[i + 2] ?? 0; wd.style.transform = `scale3d(1, ${(lerp(0.12, 1, o) * lerp(1, 1.18, l)).toFixed(4)}, 1)`; }
     });
     const dark = gone > 0.93; if (dark !== html.classList.contains('dark')) html.classList.toggle('dark', dark);
     canvas.style.visibility = gone >= 1 ? 'hidden' : 'visible';
@@ -178,5 +176,4 @@ else if (!canDraw() || innerHeight < 300) plain();
 else {
   html.classList.add('live');
   try { start(); } catch (err) { console.warn('3D unavailable', err); plain(); }
-  document.fonts.ready.then(fitWords); fitWords(); addEventListener('resize', fitWords);
 }

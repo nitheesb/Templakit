@@ -3,7 +3,7 @@
   "title": "MCP starter",
   "kind": "MCP",
   "line": "Give Claude Code an endpoint check and a safe log tail, both read-only.",
-  "why": "The log tool takes a name from an allow-list, never a path, so there is nothing to traverse. The server is one file with a test that starts it over stdio, so you can change it and know it still works.",
+  "why": "The log tool takes a name from an allow-list, never a path, so it cannot be pointed at other files. The server is one file, with a test that starts it over stdio, so you can change it and check that it still works.",
   "install": [
     {
       "text": "Copy mcp-server/ and .mcp.json into your project root. Merge if you already have a .mcp.json."

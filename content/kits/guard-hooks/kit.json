@@ -3,7 +3,7 @@
   "title": "Guard hooks",
   "kind": "Hooks",
   "line": "Stop common destructive commands and secret file reads before they run.",
-  "why": "PreToolUse hooks run before a tool call, and exit code 2 blocks it and tells Claude why. The scripts use only the standard library and block when they cannot read their input. This is pattern matching: a seat belt, not a security boundary.",
+  "why": "PreToolUse hooks run before a tool call. Exit code 2 blocks the call and tells Claude why. The scripts use only the standard library, and they block when they cannot read their input. They match patterns, so some commands will still get through. Do not treat them as a security boundary.",
   "install": [
     {
       "text": "Copy the .claude folder into your project. If you have a .claude/settings.json, merge the permissions and hooks keys."

@@ -10,7 +10,7 @@ Two `PreToolUse` hooks that stop common mistakes before they run.
 
 Test them with `python3 .claude/hooks/test_guard_hooks.py`.
 
-## This is a seat belt, not a security boundary
+## What gets through
 
 The hooks match patterns in text. They do not understand your shell. These get
 through, and so will other things:

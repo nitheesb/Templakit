@@ -3,7 +3,7 @@
   "title": "Agent crew",
   "kind": "Subagents",
   "line": "Three subagents for Kubernetes debugging, tests and documentation.",
-  "why": "Each subagent has only the tools its job needs and returns a short summary, keeping noisy output out of your session. The Kubernetes one is limited by a hook that allows a short list of read-only commands.",
+  "why": "Each subagent has only the tools its job needs and returns a short summary, so long output stays out of your session. A hook limits the Kubernetes one to a short list of read-only commands.",
   "install": [
     {
       "text": "Copy the .claude folder into your project."

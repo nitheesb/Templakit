@@ -3,7 +3,7 @@
   "title": "Prompt patterns",
   "kind": "Prompts",
   "line": "Four prompts for extraction, grading, planning and log triage.",
-  "why": "Each prompt separates instructions from input with tags, so pasted text is treated as data. Each one says what to do when information is missing, which is where prompts most often go wrong.",
+  "why": "Each prompt separates instructions from input with tags, so pasted text is treated as data. Each one also says what to do when information is missing.",
   "install": [
     {
       "text": "Copy the prompt block from the file you need."
