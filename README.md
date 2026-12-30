@@ -1,6 +1,6 @@
 # nithees.kits
 
-Free kits for Claude Code and agents, live at https://templakit.vercel.app. Built with Astro and three.js.
+Free kits for Claude Code and agents, live at https://kits.nithees.cv. Built with Astro and three.js.
 
 Each kit is a part on a plastic frame. Scrolling snaps the parts off, one colour each, and puts them together into a robot.
 
