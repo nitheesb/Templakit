@@ -1,6 +1,6 @@
 // The home page's story: parts on a frame, each snapped off in its own colour, then put together into a robot.
 // The page scrolls as any page does; everything here is worked out from where it stands.
-import { Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Raycaster, ShadowMaterial, Vector2, Vector3 } from 'three';
+import { BoxGeometry, Color, EdgesGeometry, Group, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Plane, PlaneGeometry, Quaternion, Raycaster, ShadowMaterial, Vector2, Vector3, type Material, type Object3D } from 'three';
 import { BODY, CELLS, makeFrame, makePart } from './parts';
 import { canDraw, clamp, lerp, params, ss, Stage } from './stage';
 import { LOOKS } from '../data/looks';
@@ -22,6 +22,21 @@ function start() {
   const floor = new Mesh(new PlaneGeometry(30, 30), new ShadowMaterial({ opacity: 0.2 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; stage.scene.add(floor);
   const eyeMat = parts[0]!.eyes!.children.map((e) => (e as Mesh).material as MeshBasicMaterial), OFF = new Color('#3a3c44'), LIT = new Color('#fff3c4');
 
+  // ---- the opening: everything is drawn as a blueprint first, then an edge sweeps across and leaves solid plastic behind it
+  const solid = new Plane(new Vector3(-1, 0, 0), 99), drawn = new Plane(new Vector3(1, 0, 0), 99), pen = (opacity: number) => new LineBasicMaterial({ color: '#14110f', transparent: true, opacity, clippingPlanes: [drawn] }), thick = pen(0.42), thin = pen(0.2), lines: LineSegments[] = [];
+  const blueprint = (o: Object3D, ink: LineBasicMaterial, angle: number) => { const found: Mesh[] = []; o.traverse((x) => { if ((x as Mesh).isMesh) found.push(x as Mesh); }); for (const m of found) { (m.material as Material).clippingPlanes = [solid]; if (still || calm) continue; const l = new LineSegments(new EdgesGeometry(m.geometry, angle), ink); m.add(l); lines.push(l); } };
+  blueprint(frame, thin, 24); parts.forEach((p) => blueprint(p.group, thick, 9));
+
+  // ---- crumbs of plastic that fly when a part snaps off
+  const CR = 120, crumbs = new InstancedMesh(new BoxGeometry(0.09, 0.09, 0.05), new MeshStandardMaterial({ roughness: 0.4 }), CR), bits = Array.from({ length: CR }, () => ({ p: new Vector3(), v: new Vector3(), r: 0, w: 0, life: 0, s: 1 })), cm = new Matrix4(), cq = new Quaternion(), cs = new Vector3(), axis = new Vector3(0.5, 0.7, 0.5).normalize(); let nextBit = 0, flying = false;
+  crumbs.frustumCulled = false; crumbs.visible = false; for (let i = 0; i < CR; i++) crumbs.setColorAt(i, new Color(LOOKS[0].color)); stage.scene.add(crumbs);
+  const spray = (at: Vector3, color: string, n: number) => {
+    if (calm || still) return; const a = new Color(color), b = new Color('#f2f1ec');
+    for (let i = 0; i < n; i++) { const k = nextBit++ % CR, c = bits[k]!, th = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 5; c.p.copy(at); c.v.set(Math.cos(th) * sp, Math.sin(th) * sp + 2, (Math.random() - 0.3) * 6); c.r = Math.random() * 6; c.w = (Math.random() - 0.5) * 24; c.life = 1.1 + Math.random() * 0.5; c.s = 0.5 + Math.random() * 1.3; crumbs.setColorAt(k, i % 3 ? a : b); }
+    crumbs.instanceColor!.needsUpdate = true; flying = crumbs.visible = true;
+  };
+  const fly = (dt: number) => { if (!flying) return; flying = false; bits.forEach((c, i) => { c.life -= dt; if (c.life > 0) { flying = true; c.v.y -= 13 * dt; c.p.addScaledVector(c.v, dt); c.r += c.w * dt; } cm.compose(c.p, cq.setFromAxisAngle(axis, c.r), cs.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); crumbs.setMatrixAt(i, cm); }); crumbs.instanceMatrix.needsUpdate = true; crumbs.visible = flying; };
+
   // ---- input: drag turns what is there; a tap pushes the part under the finger
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 }, drag = { on: false, x: 0, y: 0, moved: 0, id: -1 }, turn = { yaw: 0, pitch: 0, vy: 0, vp: 0 };
   const ray = new Raycaster(), ndc = new Vector2();
@@ -31,7 +46,7 @@ function start() {
   };
   const push = (i: number, k = 1) => { const s = st[i]!; s.v.add(new Vector3((Math.random() - 0.5) * 7 * k, (Math.random() * 0.5 + 0.35) * 7 * k, 5 * k)); s.w.add(new Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(22 * k)); };
   let apart = 0;
-  const burst = () => { apart = 1.15; snapSound(0.5); parts.forEach((_, i) => { const s = st[i]!, b = new Vector3(...BODY[parts[i]!.name]); s.v.add(b.multiplyScalar(5).add(new Vector3((Math.random() - 0.5) * 8, 3, Math.random() * 6))); s.w.set((Math.random() - 0.5) * 26, (Math.random() - 0.5) * 26, (Math.random() - 0.5) * 26); }); if ('vibrate' in navigator) navigator.vibrate?.([14, 40, 20]); };
+  const burst = () => { apart = 1.15; parts.forEach((_, i) => spray(st[i]!.p, LOOKS[i]!.color, 14)); snapSound(0.5); parts.forEach((_, i) => { const s = st[i]!, b = new Vector3(...BODY[parts[i]!.name]); s.v.add(b.multiplyScalar(5).add(new Vector3((Math.random() - 0.5) * 8, 3, Math.random() * 6))); s.w.set((Math.random() - 0.5) * 26, (Math.random() - 0.5) * 26, (Math.random() - 0.5) * 26); }); if ('vibrate' in navigator) navigator.vibrate?.([14, 40, 20]); };
   document.querySelector('[data-burst]')?.addEventListener('click', burst);
   addEventListener('pointermove', (e) => {
     ptr.tx = (e.clientX / innerWidth) * 2 - 1; ptr.ty = 1 - (e.clientY / innerHeight) * 2;
@@ -42,7 +57,7 @@ function start() {
   canvas.addEventListener('pointerdown', (e) => { if (!e.isPrimary || e.button) return; Object.assign(drag, { on: true, x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId }); html.classList.add('dragging'); });
   const drop = (e: PointerEvent, tap: boolean) => {
     if (!drag.on || e.pointerId !== drag.id) return; drag.on = false; html.classList.remove('dragging');
-    if (!tap || drag.moved > 8) return; const i = hit(e.clientX, e.clientY); if (i < 0) return; if (beat === N + 1 && parts[i]!.name === 'core') burst(); else { push(i); snapSound(0.25); }
+    if (!tap || drag.moved > 8) return; const i = hit(e.clientX, e.clientY); if (i < 0) return; if (beat === N + 1 && parts[i]!.name === 'core') burst(); else { push(i); spray(st[i]!.p, LOOKS[i]!.color, 10); snapSound(0.25); }
   };
   addEventListener('pointerup', (e) => drop(e, true)); addEventListener('pointercancel', (e) => drop(e, false));
 
@@ -52,12 +67,19 @@ function start() {
   measure(); addEventListener('resize', measure); document.fonts?.ready.then(measure);
   /** 0..1 while beat i comes up over one screen of scrolling. */
   const come = (i: number, y: number) => (i === 0 ? 1 : clamp((y + vh - tops[i]!) / vh));
-  let beat = -1, y = scrollY, intro = still || calm ? 1 : 0, blink = 2;
+  const was = { x: 0, y: 0 }, fine = matchMedia('(pointer: fine)').matches; let beat = -1, y = scrollY, intro = still || calm ? 1 : 0, blink = 2;
   const P = new Vector3(), R = new Vector3(), tmp = new Vector3();
 
   function step(dt: number, time: number) {
     y = still ? scrollY : lerp(y, scrollY, 1 - Math.exp(-dt * 11)); if (Math.abs(y - scrollY) < 0.3) y = scrollY;
-    intro = Math.min(1, intro + dt / 1.5);
+    fly(dt);
+    if (intro < 1) {
+      intro = Math.min(1, intro + dt / 2.6); if (y > vh * 0.12) intro = 1;   // whoever scrolls on does not wait for it
+      const line = clamp(intro / 0.5), X = lerp(-1, 1, ss(0.42, 0.98, intro)) * (stage.view.w * 0.62);
+      for (const l of lines) l.geometry.setDrawRange(0, Math.floor((l.geometry.getAttribute('position').count * line) / 2) * 2);
+      solid.constant = X; drawn.constant = -X;
+      if (intro >= 1) { solid.constant = 99; for (const l of lines) { l.removeFromParent(); l.geometry.dispose(); } lines.length = 0; }
+    }
     const e = secs.map((_, i) => come(i, y)), nw = narrow(), { w: vw, h: vhU } = stage.view;
     // Which panel shows: the last beat that is more than half up.
     let now = 0; e.forEach((v, i) => { if (v > 0.5) now = i; });
@@ -71,11 +93,11 @@ function start() {
     // The frame: in front in the opening, then it hangs at the top edge and slides along to the next part.
     const lead = e.slice(1, N + 1).reduce((a, v) => a + v, 0), up = ss(0.15, 1, e[1]!), coming = e.findIndex((v, i) => i > 0 && v > 0 && v < 1), cv = coming < 0 ? 1 : e[coming]!, hang = coming > 0 && coming <= N ? (coming === 1 ? 1 : ss(0, 0.16, cv)) * (1 - ss(0.4, 0.72, cv)) : 0, out = up * (1 - hang), next = Math.min(N - 1, Math.max(0, lead - 0.35)), a = LOOKS[Math.floor(next)]!, b = LOOKS[Math.min(N - 1, Math.floor(next) + 1)]!, mixK = ss(0.1, 0.9, next % 1);
     const fitF = nw ? (vw * 0.94) / 7.4 : Math.min((vw * 0.6) / 7.4, (vhU * 0.58) / 5.4), hx = nw ? 0 : vw * 0.14, hy = nw ? vhU * 0.1 : vhU * 0.1;
-    const cellX = lerp(CELLS[a.part][0], CELLS[b.part][0], mixK), fs = lerp(fitF, nw ? 0.5 : 0.72, up), grow = still ? 1 : 1 - Math.pow(1 - intro, 4);
+    const cellX = lerp(CELLS[a.part][0], CELLS[b.part][0], mixK), fs = lerp(fitF, nw ? 0.5 : 0.72, up), grow = 1, swing = still ? 0 : Math.pow(1 - intro, 3);
     frame.scale.setScalar(fs * grow);
     frame.position.set(lerp(hx, (nw ? 0 : vw * 0.19) - cellX * fs, up), lerp(hy, vhU * 0.5 + fs * 1.1, up) + out * 4.5, lerp(0, -2.2, up));
     const idle = calm ? 0 : Math.sin(time * 0.6) * 0.05;
-    frame.rotation.set(lerp(-0.12 - ptr.y * 0.16 + turn.pitch, 0.22, up), lerp(-0.42 + ptr.x * 0.24 + turn.yaw + idle + (1 - grow) * 2.4, Math.sin(lead * 2.1) * 0.12, up), lerp(0.09, 0, up));
+    frame.rotation.set(lerp(-0.12 - ptr.y * 0.16 + turn.pitch, 0.22, up), lerp(-0.42 + ptr.x * 0.24 + turn.yaw + idle + swing * 0.9, Math.sin(lead * 2.1) * 0.12, up), lerp(0.09, 0, up));
     frame.visible = out < 0.985; frame.updateMatrixWorld();
 
     // The robot's own place at the end.
@@ -108,7 +130,7 @@ function start() {
           const done = k > 0.9; if (done && !s.snapped) snapSound(0.35); s.snapped = done;
         }
       }
-      if (free !== s.on) { if (free && s.on === false && beat >= 0 && Math.abs(mine - 0.3) < 0.25) { snapSound(0.6); if ('vibrate' in navigator && navigator.userActivation?.hasBeenActive) navigator.vibrate(12); if (!calm) s.w.z += 9; } s.on = free; }
+      if (free !== s.on) { if (free && s.on === false && beat >= 0 && Math.abs(mine - 0.3) < 0.25) { snapSound(0.6); spray(s.p, LOOKS[i]!.color, 26); if ('vibrate' in navigator && navigator.userActivation?.hasBeenActive) navigator.vibrate(12); if (!calm) s.w.z += 9; } s.on = free; }
       const g = gates[part.name]; g.scale.setScalar(clamp(g.scale.x + (free ? -dt * 5 : dt * 5), 0.001, 1));
       if (still || (!free && s.v.lengthSq() < 0.05 && s.w.lengthSq() < 0.05)) { s.p.copy(P); s.r.copy(R); s.s = sc; s.v.set(0, 0, 0); s.w.set(0, 0, 0); s.sv = 0; }
       else {
@@ -120,6 +142,12 @@ function start() {
       }
       part.group.position.copy(s.p); part.group.rotation.set(s.r.x, s.r.y, s.r.z); part.group.scale.setScalar(Math.max(0.001, s.s));
       part.group.visible = !(after > 0.98 && e[end]! < 0.02);
+    });
+    // A quick sweep of the mouse knocks the parts it passes.
+    const sweep = Math.hypot(ptr.tx - was.x, ptr.ty - was.y); was.x = ptr.tx; was.y = ptr.ty;
+    if (!calm && !still && !drag.on && fine && intro >= 1 && sweep > 0.012) parts.forEach((part, i) => {
+      if (!part.group.visible) return; tmp.copy(st[i]!.p).project(stage.camera); const dx = (tmp.x - ptr.tx) * stage.camera.aspect, dy = tmp.y - ptr.ty; if (Math.hypot(dx, dy) > 0.3) return;
+      const k = Math.min(1, sweep * 9); st[i]!.w.x -= (ptr.ty > tmp.y ? -1 : 1) * 3.2 * k; st[i]!.w.y += (dx < 0 ? -1 : 1) * 5 * k; st[i]!.w.z += (Math.random() - 0.5) * 6 * k; st[i]!.v.z -= 1.6 * k;
     });
     // The eyes come on once the head is home, look about and blink.
     const awake = still ? 1 : ss(0.9, 1, inEnd) * (apart > 0 ? 0 : 1), focus = e[1]! > 0.6 && e[2]! < 0.5 ? 1 : 0;
@@ -148,7 +176,7 @@ function start() {
 if (calm && !params.has('3d')) plain();
 else if (!canDraw() || innerHeight < 300) plain();
 else {
-  html.classList.add('live'); 
+  html.classList.add('live');
   try { start(); } catch (err) { console.warn('3D unavailable', err); plain(); }
   document.fonts.ready.then(fitWords); fitWords(); addEventListener('resize', fitWords);
 }

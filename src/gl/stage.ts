@@ -19,7 +19,7 @@ export class Stage {
   private frames = 0; private spent = 0; private last = 0; private raf = 0;
   constructor(public canvas: HTMLCanvasElement, private step: (dt: number, time: number) => void, onLost: () => void) {
     const r = (this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }));
-    r.toneMapping = NeutralToneMapping; r.toneMappingExposure = 1.04; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.setClearColor(0, 0);
+    r.toneMapping = NeutralToneMapping; r.toneMappingExposure = 1.04; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.setClearColor(0, 0); r.localClippingEnabled = true;
     const pm = new PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; this.scene.environmentIntensity = 0.5; pm.dispose();
     const key = new DirectionalLight('#fff4e6', 2.5); key.position.set(4.5, 7, 7); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 5;
     Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 26 });

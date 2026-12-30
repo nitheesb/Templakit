@@ -87,3 +87,6 @@ html:not(.live) .cue, html:not(.live) [data-burst] { display: none; }
 html:not(.live) [data-sound] { display: none; }
 /* Round corners like the plastic; they also keep Chrome from leaving out a strip of the canvas behind an opaque layer. */
 .live .list { border-radius: clamp(26px, 4vw, 56px) clamp(26px, 4vw, 56px) 0 0; }
+/* Until the story runs nothing slides or fades: the opening's words simply stand there. */
+.live:not(.ready) .panel, .live:not(.ready) .panel * { transition: none !important; }
+.live:not(.ready) .ticks { visibility: hidden; }
