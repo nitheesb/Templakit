@@ -94,3 +94,4 @@ html:not(.live) [data-sound] { display: none; }
 .packrow { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px 24px; align-items: center; padding: clamp(28px, 5vh, 56px) var(--pad); background: #ffc21a; color: #14110f; text-decoration: none; } .packrow:hover .nm { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.12em; } .packrow:focus-visible { outline-offset: -8px; }
 .packnote { padding: 0 var(--pad) clamp(50px, 8vh, 90px); } .packnote p { max-width: 62ch; font-size: 19px; } .packnote a { font-weight: 700; text-underline-offset: 4px; }
 @media (max-width: 859px) { .packrow { grid-template-columns: 1fr; } .khero--pack { min-height: 100svh; } .khero--pack .shot { height: 50svh; width: auto; top: 29%; } }
+.kbody section p + p { margin-top: 1em; } .khero__t .soon { max-width: 46ch; }

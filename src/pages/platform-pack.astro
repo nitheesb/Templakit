@@ -15,12 +15,12 @@ const schema = [
       <img class="shot" src="/shots/robot.webp" width="1000" height="1200" alt="The whole robot, all six parts put together" fetchpriority="high" />
       <div class="khero__t"><h1>{pack.name}</h1><p class="line">{pack.line}</p>
         <p class="go">{live ? <a class="btn" href={pack.checkout}>Buy for {pack.price}</a> : <a class="btn" href={pack.contact}>Ask me about it</a>}<a class="dl" href="#inside">See what is inside</a></p>
-        {!live && <p class="soon">Not on sale yet. Write to me and I’ll tell you when it is.</p>}</div>
+        {!live && <p class="soon">Not on sale yet. I want to run it in a real Google Cloud project first. Write to me and I’ll tell you when it is ready.</p>}</div>
     </header>
     <div class="kbody">
       <section aria-labelledby="inside"><h2 id="inside">What is inside</h2><ul class="parts">{pack.parts.map((x) => <li><h3>{x.t}</h3><p>{x.p}</p></li>)}</ul></section>
       <section aria-labelledby="h-fit"><h2 id="h-fit">Is it for you?</h2><div><h3>It fits if</h3><ul class="needs">{pack.fit.map((x) => <li>{x}</li>)}</ul><h3>It does not cover</h3><ul class="needs">{pack.not.map((x) => <li>{x}</li>)}</ul></div></section>
-      <section aria-labelledby="h-test"><h2 id="h-test">How it is tested</h2><div><p>The Terraform, chart, workflows and alert rules pass their own checks, and the pack includes them, so you can run <code>make check</code> before you change anything. A file called TESTED.md lists what was checked and what was not.</p></div></section>
+      <section aria-labelledby="h-test"><h2 id="h-test">How it is tested</h2><div><p>It is checked as far as that goes without a cloud account: the Terraform is validated and tested, the chart installs on a real Kubernetes API server, each alert is tested to fire and not to fire, and the example image is scanned. You get the same checks and can run them with <code>make check</code>.</p>{!live && <p>It has not been applied to Google Cloud yet. That comes before I sell it.</p>}<p>A file called TESTED.md lists what was checked and what was not.</p></div></section>
       <section aria-labelledby="h-free"><h2 id="h-free">What stays free</h2><div><p>The <a href="/#kits">six kits</a> stay free, and you don’t need them to use the pack. They work in any repository. The pack is one setup for one job.</p></div></section>
       <section aria-labelledby="h-who"><h2 id="h-who">Who made it</h2><div><p>I’m Nithees Balaji Mohan. I led the DevOps team at Rabbit Care, where we moved from GKE Standard to GKE Autopilot without downtime. You can read <a href="https://nithees.cv/work/gke-migration">how that went</a>. If you want someone to look at your own platform, I also do <a href="https://nithees.cv/hire">reviews</a>.</p></div></section>
     </div>
