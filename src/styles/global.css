@@ -33,7 +33,7 @@ html:not(.live) .cue, html:not(.live) [data-burst] { display: none; }
 /* With it: the page scrolls through empty beats, the panels and the picture stay in place. */
 .live .floods { display: block; position: fixed; inset: 0; z-index: 0; } .flood { position: absolute; inset: 0; overflow: hidden; visibility: hidden; will-change: clip-path; }
 /* The word stands in the upper part of the poster; the text below it lies on the flat colour. */
-.word { position: absolute; inset: calc(76px + env(safe-area-inset-top)) 0 43svh; display: grid; place-items: center; transform-origin: 50% 0; } .word span { display: block; text-transform: uppercase; font-weight: 900; font-stretch: 100%; line-height: 0.7; letter-spacing: -0.045em; white-space: nowrap; user-select: none; }
+.word { position: absolute; inset: calc(76px + env(safe-area-inset-top)) 0 max(43svh, 392px); display: grid; place-items: center; transform-origin: 50% 0; } .word span { display: block; text-transform: uppercase; font-weight: 900; font-stretch: 100%; line-height: 0.7; letter-spacing: -0.045em; white-space: nowrap; user-select: none; }
 .live #stage { display: block; position: fixed; inset: 0; z-index: 2; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; } .dragging, .dragging * { cursor: grabbing !important; }
 .live .beat { background: none; display: block; padding: 0; min-height: 0; height: 190svh; } .live .beat--hero { height: 125svh; } .live .beat--end { height: 320svh; } .live .beat .shot { display: none; }
 .live .panel { position: fixed; z-index: 3; left: var(--pad); bottom: calc(clamp(28px, 6vh, 64px) + env(safe-area-inset-bottom)); width: min(46vw, 760px); color: var(--on); pointer-events: none; visibility: hidden; transition: visibility 0s 0.35s; }
@@ -80,8 +80,10 @@ html:not(.live) .cue, html:not(.live) [data-burst] { display: none; }
   .ticks { display: none !important; } .list li a { grid-template-columns: 1fr auto; gap: 6px 16px; } .ds { grid-row: 2; grid-column: 1 / -1; } .list li img { display: none; } .knext img { height: 60%; top: 34%; right: -6%; } .khero .shot { height: auto; width: 88%; top: 36%; }
   .khero canvas { height: 72%; } .steps li { padding-left: 0; } .steps li::before { position: static; margin-bottom: 12px; }
 }
-@media (max-height: 520px) and (min-width: 560px) { .live .panel { width: 46vw; right: auto; bottom: 18px; } .panel h2 { font-size: 34px; } .beat--hero h1 { font-size: 11vw; } .lede, .line { font-size: 16px; margin-top: 8px; } .go { margin-top: 10px; } .btn { min-height: 44px; } }
+@media (max-height: 520px) and (min-width: 560px) { .word { inset-block-end: 52svh; } .live .panel { width: 46vw; right: auto; bottom: 18px; } .panel h2 { font-size: 34px; } .beat--hero h1 { font-size: 11vw; } .lede, .line { font-size: 16px; margin-top: 8px; } .go { margin-top: 10px; } .btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation: none !important; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 /* Over the dark list */
 .live.dark .top { color: #fff; } .live.dark .ticks { visibility: hidden; }
 html:not(.live) [data-sound] { display: none; }
+/* Round corners like the plastic; they also keep Chrome from leaving out a strip of the canvas behind an opaque layer. */
+.live .list { border-radius: clamp(26px, 4vw, 56px) clamp(26px, 4vw, 56px) 0 0; }
