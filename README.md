@@ -1,4 +1,4 @@
-# Templakit
+# nithees.kits
 
 Free kits for Claude Code and agents, live at https://templakit.vercel.app. Built with Astro and three.js.
 

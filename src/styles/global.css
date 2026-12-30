@@ -1,4 +1,4 @@
-/* Templakit. One family (Archivo, narrow to wide), flat colour, plastic parts. Each kit is a two-colour poster:
+/* nithees.kits. One family (Archivo, narrow to wide), flat colour, plastic parts. Each kit is a two-colour poster:
    --ground behind, --c the plastic, --on the text on the ground. */
 :root { --paper: #e4e7ea; --dark: #14110f; --ink: #14110f; --pad: clamp(20px, 3.4vw, 56px); --out: cubic-bezier(0.16, 1, 0.3, 1); --mono: 'Geist Mono Variable', ui-monospace, monospace; color-scheme: light; }
 *, *::before, *::after { box-sizing: border-box; }
@@ -20,7 +20,7 @@ h1, h2, h3, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; } a 
 
 .panel h2, .khero h1 { font-weight: 850; font-stretch: 118%; font-size: clamp(40px, 5.6vw, 104px); line-height: 0.95; letter-spacing: -0.045em; text-wrap: balance; }
 .piece { font-weight: 600; font-size: 18px; margin-bottom: 14px; } .line { margin-top: 18px; max-width: 34ch; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.35; font-weight: 500; }
-.beat--hero h1 { font-weight: 900; font-stretch: 125%; font-size: 16.1vw; line-height: 0.86; white-space: nowrap; letter-spacing: -0.065em; margin-left: -0.05em; }
+.beat--hero h1 { font-weight: 900; font-stretch: 125%; font-size: 13.7vw; line-height: 0.86; white-space: nowrap; letter-spacing: -0.065em; margin-left: -0.05em; }
 .lede { margin-top: 30px; max-width: 26ch; font-size: clamp(20px, 1.9vw, 30px); line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; } .cue { font-weight: 550; }
 
 /* Without the 3D: a plain page of posters, each with its picture. */
@@ -76,11 +76,11 @@ html:not(.live) .cue, html:not(.live) [data-burst] { display: none; }
 
 @media (max-width: 859px) {
   .top nav { gap: 16px; font-size: 14px; } .home .top nav a:last-child, .kit .top nav a:last-child { display: none; }
-  .live .panel { width: auto; right: var(--pad); } .panel h2, .khero h1 { font-size: clamp(38px, 11vw, 64px); } .beat--hero h1 { font-size: 15.1vw; } .word { inset: calc(70px + env(safe-area-inset-top)) 0 56svh; } .lede { margin-top: 18px; font-size: 20px; } .line { margin-top: 12px; font-size: 18px; } .go { margin-top: 20px; } .piece { margin-bottom: 8px; font-size: 16px; }
+  .live .panel { width: auto; right: var(--pad); } .panel h2, .khero h1 { font-size: clamp(38px, 11vw, 64px); } .beat--hero h1 { font-size: 12.8vw; } .word { inset: calc(70px + env(safe-area-inset-top)) 0 56svh; } .lede { margin-top: 18px; font-size: 20px; } .line { margin-top: 12px; font-size: 18px; } .go { margin-top: 20px; } .piece { margin-bottom: 8px; font-size: 16px; }
   .ticks { display: none !important; } .list li a { grid-template-columns: 1fr auto; gap: 6px 16px; } .ds { grid-row: 2; grid-column: 1 / -1; } .list li img { display: none; } .knext img { height: 60%; top: 34%; right: -6%; } .khero .shot { height: auto; width: 88%; top: 36%; }
   .khero canvas { height: 72%; } .steps li { padding-left: 0; } .steps li::before { position: static; margin-bottom: 12px; }
 }
-@media (max-height: 520px) and (min-width: 560px) { .word { inset-block-end: 52svh; } .live .panel { width: 46vw; right: auto; bottom: 18px; } .panel h2 { font-size: 34px; } .beat--hero h1 { font-size: 11vw; } .lede, .line { font-size: 16px; margin-top: 8px; } .go { margin-top: 10px; } .btn { min-height: 44px; } }
+@media (max-height: 520px) and (min-width: 560px) { .word { inset-block-end: 52svh; } .live .panel { width: 46vw; right: auto; bottom: 18px; } .panel h2 { font-size: 34px; } .beat--hero h1 { font-size: 9.4vw; } .lede, .line { font-size: 16px; margin-top: 8px; } .go { margin-top: 10px; } .btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation: none !important; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 /* Over the dark list */
 .live.dark .top { color: #fff; } .live.dark .ticks { visibility: hidden; }
