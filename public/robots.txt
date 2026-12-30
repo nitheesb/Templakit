@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://templakit.vercel.app/sitemap-index.xml
+Sitemap: https://kits.nithees.cv/sitemap-index.xml

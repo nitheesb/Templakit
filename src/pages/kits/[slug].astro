@@ -5,13 +5,13 @@ import Foot from '../../components/Foot.astro';
 import { kits, langOf, type FullKit } from '../../data/kits';
 export const getStaticPaths = () => kits.map((kit, i) => ({ params: { slug: kit.slug }, props: { kit, next: kits[(i + 1) % kits.length] } }));
 const { kit, next } = Astro.props as { kit: FullKit; next: FullKit };
-const url = `https://templakit.vercel.app/kits/${kit.slug}`;
+const url = `https://kits.nithees.cv/kits/${kit.slug}`;
 const schema = [
   { '@type': 'SoftwareSourceCode', '@id': `${url}#kit`, name: kit.title, description: kit.line, url, license: 'https://opensource.org/license/mit', isAccessibleForFree: true, author: { '@type': 'Person', '@id': 'https://nithees.cv/#person', name: 'Nithees Balaji Mohan', url: 'https://nithees.cv' } },
-  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Templakit', item: 'https://templakit.vercel.app/' }, { '@type': 'ListItem', position: 2, name: kit.title, item: url }] },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'nithees.kits', item: 'https://kits.nithees.cv/' }, { '@type': 'ListItem', position: 2, name: kit.title, item: url }] },
 ];
 ---
-<Base title={`${kit.title}, a free ${kit.kind} kit for Claude Code | Templakit`} description={kit.line} image={`/og/${kit.slug}.jpg`} imageAlt={`${kit.title}: ${kit.look.piece.toLowerCase()} of the robot`} schema={schema} bodyClass="kit" style={`--ground:${kit.look.ground};--c:${kit.look.color};--on:${kit.look.ink};--ink:${kit.look.ink}`}>
+<Base title={`${kit.title}, a free ${kit.kind} kit for Claude Code | nithees.kits`} description={kit.line} image={`/og/${kit.slug}.jpg?v=3`} imageAlt={`${kit.title}: ${kit.look.piece.toLowerCase()} of the robot`} schema={schema} bodyClass="kit" style={`--ground:${kit.look.ground};--c:${kit.look.color};--on:${kit.look.ink};--ink:${kit.look.ink}`}>
   <main id="main">
     <header class="khero">
       <canvas id="part" data-kit={kit.slug} aria-hidden="true"></canvas>
