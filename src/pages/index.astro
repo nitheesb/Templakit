@@ -9,7 +9,7 @@ const schema = [
   { '@type': 'ItemList', name: 'Kits for Claude Code and agents', itemListElement: kits.map((k, i) => ({ '@type': 'ListItem', position: i + 1, name: k.title, url: `${url}/kits/${k.slug}` })) },
 ];
 ---
-<Base title="Templakit: free kits for Claude Code and agents" description="Six free, tested kits for Claude Code and agents: prompts, an MCP server, guard hooks, ops skills, a CI runner and a crew of subagents. Copy the files or download them." schema={schema} bodyClass="home">
+<Base title="Templakit: free kits for Claude Code and agents" description="Six free kits for Claude Code and agents: prompts, an MCP server, guard hooks, ops skills, a CI runner and a crew of subagents. Copy the files or download them." schema={schema} bodyClass="home">
   <!-- Which page this is, before anything is painted: the 3D story, or plain posters (home.ts checks again). -->
   <script is:inline>(function () { var d = document.documentElement; d.classList.add('js'); try {
     var three = /[?&]3d\b/.test(location.search); if (innerHeight < 300 || (matchMedia('(prefers-reduced-motion: reduce)').matches && !three)) return;
