@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import Base from '../../layouts/Base.astro';
 import Foot from '../../components/Foot.astro';
+import { pack } from '../../data/pack';
 import { kits, langOf, type FullKit } from '../../data/kits';
 export const getStaticPaths = () => kits.map((kit, i) => ({ params: { slug: kit.slug }, props: { kit, next: kits[(i + 1) % kits.length] } }));
 const { kit, next } = Astro.props as { kit: FullKit; next: FullKit };
@@ -25,6 +26,7 @@ const schema = [
         <details open={i === 0}><summary><span class="fp">{f.path}</span><span class="fn">{f.note}</span></summary><div class="code"><button type="button" data-copy>Copy</button><Code code={f.code.trimEnd()} lang={langOf(f.path)} theme="github-dark-default" /></div></details>
       ))}</div></section>
     </div>
+    {['ops-skills', 'ci-runner', 'agent-crew'].includes(kit.slug) && <aside class="packnote" aria-label={pack.name}><p><a href="/platform-pack">{pack.name}</a>: {pack.line} A paid pack for the platform underneath.</p></aside>}
     <a class="knext" href={`/kits/${next.slug}`} style={`--ground:${next.look.ground};--c:${next.look.color};--on:${next.look.ink}`}><span>Next kit</span><strong>{next.title}</strong><img src={`/shots/${next.look.part}.webp`} width="1000" height="1000" loading="lazy" alt="" /></a>
     <Foot />
   </main>

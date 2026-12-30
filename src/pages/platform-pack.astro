@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Foot from '../components/Foot.astro';
+import { pack } from '../data/pack';
+const url = 'https://kits.nithees.cv/platform-pack', live = Boolean(pack.checkout && pack.price);
+const person = { '@type': 'Person', '@id': 'https://nithees.cv/#person', name: 'Nithees Balaji Mohan', url: 'https://nithees.cv' };
+const schema = [
+  { '@type': 'WebPage', '@id': `${url}#page`, name: pack.name, description: pack.line, url, author: person },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'nithees.kits', item: 'https://kits.nithees.cv/' }, { '@type': 'ListItem', position: 2, name: pack.name, item: url }] },
+];
+---
+<Base title="Platform pack: Terraform and GitHub Actions for GKE Autopilot | nithees.kits" description={pack.line} image="/og/platform-pack.jpg?v=1" imageAlt="Platform pack: the whole robot" schema={schema} bodyClass="kit" style="--ground:#14110f;--c:#ffc21a;--on:#ffffff;--ink:#ffffff">
+  <main id="main">
+    <header class="khero khero--pack">
+      <img class="shot" src="/shots/robot.webp" width="1000" height="1200" alt="The whole robot, all six parts put together" fetchpriority="high" />
+      <div class="khero__t"><h1>{pack.name}</h1><p class="line">{pack.line}</p>
+        <p class="go">{live ? <a class="btn" href={pack.checkout}>Buy for {pack.price}</a> : <a class="btn" href={pack.contact}>Ask me about it</a>}<a class="dl" href="#inside">See what is inside</a></p>
+        {!live && <p class="soon">Not on sale yet. Write to me and I’ll tell you when it is.</p>}</div>
+    </header>
+    <div class="kbody">
+      <section aria-labelledby="inside"><h2 id="inside">What is inside</h2><ul class="parts">{pack.parts.map((x) => <li><h3>{x.t}</h3><p>{x.p}</p></li>)}</ul></section>
+      <section aria-labelledby="h-fit"><h2 id="h-fit">Is it for you?</h2><div><h3>It fits if</h3><ul class="needs">{pack.fit.map((x) => <li>{x}</li>)}</ul><h3>It does not cover</h3><ul class="needs">{pack.not.map((x) => <li>{x}</li>)}</ul></div></section>
+      <section aria-labelledby="h-test"><h2 id="h-test">How it is tested</h2><div><p>The Terraform, chart, workflows and alert rules pass their own checks, and the pack includes them, so you can run <code>make check</code> before you change anything. A file called TESTED.md lists what was checked and what was not.</p></div></section>
+      <section aria-labelledby="h-free"><h2 id="h-free">What stays free</h2><div><p>The <a href="/#kits">six kits</a> stay free, and you don’t need them to use the pack. They work in any repository. The pack is one setup for one job.</p></div></section>
+      <section aria-labelledby="h-who"><h2 id="h-who">Who made it</h2><div><p>I’m Nithees Balaji Mohan. I led the DevOps team at Rabbit Care, where we moved from GKE Standard to GKE Autopilot without downtime. You can read <a href="https://nithees.cv/work/gke-migration">how that went</a>. If you want someone to look at your own platform, I also do <a href="https://nithees.cv/hire">reviews</a>.</p></div></section>
+    </div>
+    <Foot />
+  </main>
+</Base>

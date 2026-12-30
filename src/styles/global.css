@@ -88,3 +88,9 @@ html:not(.live) [data-sound] { display: none; }
 
 /* On the home page's first screen the name is the picture's own, once. */
 .live[data-now='0'] .home .mark, html:not(.live) .home .mark { visibility: hidden; }
+
+/* The paid pack: its page, a row under the free kits, and a note on the kits it goes with. */
+.khero--pack .shot { height: 88svh; } .soon { margin-top: 16px; font-size: 16px; } .parts { display: grid; } .parts li { padding: 20px 0; border-top: 1px solid rgb(20 17 15 / 0.2); } .parts h3 { margin: 0 0 6px !important; font-size: 21px !important; } .kbody a { text-underline-offset: 4px; } .kbody code { font: 500 0.88em var(--mono); }
+.packrow { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px 24px; align-items: center; padding: clamp(28px, 5vh, 56px) var(--pad); background: #ffc21a; color: #14110f; text-decoration: none; } .packrow:hover .nm { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.12em; } .packrow:focus-visible { outline-offset: -8px; }
+.packnote { padding: 0 var(--pad) clamp(50px, 8vh, 90px); } .packnote p { max-width: 62ch; font-size: 19px; } .packnote a { font-weight: 700; text-underline-offset: 4px; }
+@media (max-width: 859px) { .packrow { grid-template-columns: 1fr; } .khero--pack { min-height: 100svh; } .khero--pack .shot { height: 50svh; width: auto; top: 29%; } }
