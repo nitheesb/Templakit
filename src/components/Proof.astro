@@ -1,0 +1,7 @@
+---
+// What a kit does, in its own answers (src/data/proof.json, made by scripts/proof.py).
+import type { Proof } from '../data/kits';
+interface Props { proof: Proof; code?: boolean }
+const { proof, code = true } = Astro.props;
+---
+<div class="proof"><p class="proof__l">{proof.lead}</p><dl class:list={{ code }}>{proof.rows.map((r) => <div class={r.ok ? undefined : 'no'}><dt>{r.a}</dt><dd>{r.b}</dd></div>)}</dl></div>

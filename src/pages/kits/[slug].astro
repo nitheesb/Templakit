@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import Base from '../../layouts/Base.astro';
 import Foot from '../../components/Foot.astro';
+import Proof from '../../components/Proof.astro';
 import { pack } from '../../data/pack';
 import { kits, langOf, type FullKit } from '../../data/kits';
 export const getStaticPaths = () => kits.map((kit, i) => ({ params: { slug: kit.slug }, props: { kit, next: kits[(i + 1) % kits.length] } }));
@@ -12,7 +13,7 @@ const schema = [
   { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'nithees.kits', item: 'https://kits.nithees.cv/' }, { '@type': 'ListItem', position: 2, name: kit.title, item: url }] },
 ];
 ---
-<Base title={`${kit.title}, a free kit for Claude Code | nithees.kits`} description={`${kit.line} Free to copy or download, for Claude Code.`} image={`/og/${kit.slug}.jpg?v=3`} imageAlt={`${kit.title}: ${kit.look.piece.toLowerCase()} of the robot`} schema={schema} bodyClass="kit" style={`--ground:${kit.look.ground};--c:${kit.look.color};--on:${kit.look.ink};--ink:${kit.look.ink}`}>
+<Base title={`${kit.title}, a free kit for Claude Code | nithees.kits`} description={`${kit.line} Free to copy or download, for Claude Code.`} image={`/og/${kit.slug}.jpg?v=4`} imageAlt={`${kit.title}: ${kit.look.piece.toLowerCase()} of the robot`} schema={schema} bodyClass="kit" style={`--ground:${kit.look.ground};--c:${kit.look.color};--on:${kit.look.ink};--ink:${kit.look.ink}`}>
   <main id="main">
     <header class="khero">
       <canvas id="part" data-kit={kit.slug} aria-hidden="true"></canvas>
@@ -20,7 +21,7 @@ const schema = [
       <div class="khero__t"><h1>{kit.title}</h1><p class="line">{kit.line}</p><p class="go"><a class="btn" href={kit.zip} download>Download zip</a><a class="dl" href="#files">See the files</a></p></div>
     </header>
     <div class="kbody">
-      <section aria-labelledby="h-why"><h2 id="h-why">How it works</h2><div><p>{kit.why}</p>{kit.needs.length > 0 && <><h3>You need</h3><ul class="needs">{kit.needs.map((n) => <li>{n}</li>)}</ul></>}</div></section>
+      <section aria-labelledby="h-why"><h2 id="h-why">How it works</h2><div><Proof proof={kit.proof} code={kit.slug !== 'ci-runner'} /><p>{kit.why}</p>{kit.needs.length > 0 && <><h3>You need</h3><ul class="needs">{kit.needs.map((n) => <li>{n}</li>)}</ul></>}</div></section>
       <section aria-labelledby="h-in"><h2 id="h-in">Install</h2><ol class="steps">{kit.install.map((s, i) => <li><p>{s.text}</p>{s.code && <div class="code"><div class="bar"><button type="button" data-copy aria-label={`Copy the commands of step ${i + 1}`}>Copy</button></div><Code code={s.code} lang="bash" theme="github-dark-default" /></div>}</li>)}</ol></section>
       <section aria-labelledby="files" class="files"><h2 id="files">Files</h2><div>{kit.files.map((f, i) => (
         <details open={i === 0}><summary><span class="fp">{f.path}</span><span class="fn">{f.note}</span></summary><div class="code"><div class="bar"><button type="button" data-copy aria-label={`Copy ${f.path}`}>Copy</button></div><Code code={f.code.trimEnd()} lang={langOf(f.path)} theme="github-dark-default" /></div></details>

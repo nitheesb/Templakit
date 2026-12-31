@@ -59,6 +59,7 @@ flowchart LR
 ```
 
 - `content/kits/<slug>/`: `kit.json` (the page's text) and `files/` (the kit as people get it). The page and the zip come from the same files.
+- `src/data/proof.json`: what each kit answers, shown on its poster. `python3 scripts/proof.py` runs the hooks and the MCP server and writes it; `--check` compares.
 - `src/data/looks.ts`: colours and robot part of each kit, in scroll order.
 - `src/gl/`: `parts.ts` (the shapes, all code), `stage.ts` (renderer, light), `home.ts` (the story), `kit.ts` (a kit's page).
 - Without WebGL 2, with software drawing, reduced motion or no JavaScript, the page is plain posters with still pictures (`public/shots`). `scripts/shots.mjs` redraws them and the share pictures.

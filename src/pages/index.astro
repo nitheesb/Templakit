@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Foot from '../components/Foot.astro';
+import Proof from '../components/Proof.astro';
 import { kits } from '../data/kits';
 import { pack } from '../data/pack';
 const url = 'https://kits.nithees.cv';
@@ -36,7 +37,8 @@ const schema = [
         <div class="panel">
           <h2 id={`t-${k.slug}`}><span class="ln"><span>{k.title}</span></span></h2>
           <p class="line">{k.line}</p>
-          <p class="go"><a class="btn" href={`/kits/${k.slug}`}>Open the kit</a><a class="dl" href={k.zip} download>Download zip</a></p>
+          <Proof proof={k.proof} code={k.slug !== 'ci-runner'} />
+          <p class="go"><a class="btn" href={`/kits/${k.slug}#h-in`}>Install it</a><a class="dl" href={`/kits/${k.slug}`}>Read every file</a><a class="dl" href={k.zip} download>Download zip</a></p>
         </div>
         <img class="shot" src={`/shots/${k.look.part}.webp`} width="1000" height="1000" loading="lazy" alt={`${k.look.piece} of the robot, in plastic`} />
       </section>

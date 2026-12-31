@@ -112,7 +112,7 @@ function start() {
         // On the frame: it twists on its gates just before it goes.
         const tw = ss(0.08, 0.3, mine); P.set(c[0], c[1], c[2]).applyMatrix4(frame.matrixWorld); R.set(frame.rotation.x, frame.rotation.y + (calm ? 0 : Math.sin(mine * 60) * 0.3 * tw), frame.rotation.z + tw * 0.5); sc = fs * grow * 0.9;
       } else {
-        const inn = ss(0.3, 0.85, mine), big = (nw ? Math.min(vw / 2.7, vhU / 5) : vhU / (part.name === 'legs' || part.name === 'hook' || part.name === 'claw' ? 3.5 : 2.9)), fx = nw ? 0 : vw * 0.19, fy = nw ? vhU * 0.13 : -0.02 * vhU;
+        const inn = ss(0.3, 0.85, mine), tallOne = part.name === 'legs' || part.name === 'hook' || part.name === 'claw', big = (nw ? vhU / (tallOne ? 9.6 : 7.8) : vhU / (tallOne ? 3.5 : 2.9)), fx = nw ? 0 : vw * 0.19, fy = nw ? vhU * 0.235 : -0.02 * vhU;
         const roll = calm ? 0 : (y - tops[i + 1]!) / vh;
         P.set(fx, fy, 1.2 * Math.sin(inn * Math.PI)); R.set(0.16 - ptr.y * 0.2 + turn.pitch, -0.5 + roll * 1.15 + ptr.x * 0.35 + turn.yaw + (1 - inn) * -3.2, 0.08); sc = lerp(fs * 0.9, big, inn);
         // Then away to one side, waiting out of sight until the robot is built.

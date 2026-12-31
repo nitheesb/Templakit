@@ -1,0 +1,112 @@
+{
+  "prompt-patterns": {
+    "lead": "The log prompt looks for the first failure, not the loudest",
+    "rows": [
+      {
+        "a": "10:02:13 WARN  unknown config key \"DB_POOL_SIZE\" ignored",
+        "b": "The answer starts here",
+        "ok": true
+      },
+      {
+        "a": "10:09:02 ERROR POST /orders 500 context deadline exceeded",
+        "b": "Not here",
+        "ok": false
+      }
+    ]
+  },
+  "mcp-server-starter": {
+    "lead": "It reads the logs you list, by name, and nothing else",
+    "rows": [
+      {
+        "a": "tail_log(\"sample\", 1)",
+        "b": "ERROR request failed: connection pool exhausted",
+        "ok": true
+      },
+      {
+        "a": "tail_log(\"/etc/passwd\")",
+        "b": "Refused: unknown log name. Allowed: sample",
+        "ok": false
+      }
+    ]
+  },
+  "guard-hooks": {
+    "lead": "What the hook answers when Claude tries",
+    "rows": [
+      {
+        "a": "terraform destroy",
+        "b": "Refused: terraform destroy",
+        "ok": false
+      },
+      {
+        "a": "git push --force origin main",
+        "b": "Refused: force push to main or master",
+        "ok": false
+      },
+      {
+        "a": "rm -rf ./build",
+        "b": "Allowed",
+        "ok": true
+      }
+    ]
+  },
+  "ops-skills": {
+    "lead": "You type one line, and each ends in something you can act on",
+    "rows": [
+      {
+        "a": "/review-diff main",
+        "b": "Safe to merge, or fix first",
+        "ok": true
+      },
+      {
+        "a": "/terraform-plan-review plan.json",
+        "b": "Apply, apply after checks, or do not apply",
+        "ok": true
+      },
+      {
+        "a": "/write-postmortem notes.txt",
+        "b": "A timeline, with the gaps marked UNKNOWN",
+        "ok": true
+      }
+    ]
+  },
+  "ci-runner": {
+    "lead": "What starts it, and what you get",
+    "rows": [
+      {
+        "a": "A pull request opens",
+        "b": "Each finding as an inline comment",
+        "ok": true
+      },
+      {
+        "a": "A comment says @claude",
+        "b": "An answer in the same place",
+        "ok": true
+      },
+      {
+        "a": "The pull request is from a fork",
+        "b": "No review: forks get no secrets",
+        "ok": false
+      }
+    ]
+  },
+  "agent-crew": {
+    "lead": "What the Kubernetes agent may run",
+    "rows": [
+      {
+        "a": "kubectl get pods -n payments",
+        "b": "Allowed",
+        "ok": true
+      },
+      {
+        "a": "kubectl delete pod api-0",
+        "b": "Refused: 'delete pod' is not a read-only command",
+        "ok": false
+      },
+      {
+        "a": "kubectl get secret db -o yaml",
+        "b": "Refused: reading Secrets is not allowed",
+        "ok": false
+      }
+    ]
+  }
+}
