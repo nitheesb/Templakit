@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/nitheesb/Templakit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nitheesb/Templakit/actions/workflows/ci.yml)
 
-Six free kits for Claude Code, live at https://kits.nithees.cv. They give an AI agent useful tools, and stop it from running commands you would regret.
+Six free kits for Claude Code, live at https://kits.nithees.cv. Useful tools, and hooks that stop common destructive commands.
 
 A personal project by [Nithees Balaji Mohan](https://nithees.cv), built with Claude Code. The [project page](https://nithees.cv/projects/claude-kits) explains the decisions, the tests and what is missing.
 
 ## How it works
 
-The limits sit outside the model, between it and the machine, so they hold whatever the prompt says.
+The checks run outside the model, so a prompt cannot switch them off. They catch known patterns, not every way to do damage.
 
 ```mermaid
 flowchart LR
