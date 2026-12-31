@@ -3,16 +3,6 @@ import { NeutralToneMapping, DirectionalLight, HemisphereLight, PCFShadowMap, Pe
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export const FOV = 28, CAM = 13;
-export const params = new URLSearchParams(location.search);
-/** Whether this device draws WebGL itself. Software drawing would crawl, so it gets the pictures. ?3d overrules it. */
-export function canDraw() {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return false;
-    const x = gl.getExtension('WEBGL_debug_renderer_info'), name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return params.has('3d') || !/swiftshader|llvmpipe|softpipe|basic render/i.test(name);
-  } catch { return false; }
-}
 export class Stage {
   renderer: WebGLRenderer; scene = new Scene(); camera = new PerspectiveCamera(FOV, 1, 0.1, 80);
   w = 1; h = 1; view = { w: 1, h: 1 }; private cap = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 2 : 1.75);

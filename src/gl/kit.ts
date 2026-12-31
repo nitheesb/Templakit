@@ -1,13 +1,14 @@
-// A kit's own page: its part, alone, to turn over.
+// A kit's own page: its part, alone, to turn over. The page loads this only if it can and may draw.
 import { Vector3 } from 'three';
 import { makePart } from './parts';
-import { canDraw, clamp, lerp, params, Stage } from './stage';
+import { calm, params } from './can';
+import { clamp, lerp, Stage } from './stage';
 import { LOOKS } from '../data/looks';
 import { snapSound } from '../scripts/sound';
-const html = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = params.has('still');
+const html = document.documentElement, still = params.has('still');
 const canvas = document.querySelector<HTMLCanvasElement>('#part'), look = LOOKS.find((l) => l.slug === canvas?.dataset.kit);
 const plain = () => html.classList.remove('live');
-if (canvas && look && !(calm && !params.has('3d')) && canDraw()) {
+if (canvas && look) {
   const part = makePart(look.part, look.color), t = { yaw: still ? -0.5 : -3.4, pitch: 0.16, vy: 0, vp: 0 }, ptr = { x: 0, y: 0, tx: 0, ty: 0 }, d = { on: false, x: 0, y: 0, m: 0 }, off = new Vector3(), v = new Vector3(); let k = still ? 1 : 0.55, kv = 0, rest = -0.5;
   const stage = new Stage(canvas, (dt, time) => {
     ptr.x = lerp(ptr.x, ptr.tx, 1 - Math.exp(-dt * 5)); ptr.y = lerp(ptr.y, ptr.ty, 1 - Math.exp(-dt * 5));

@@ -2,7 +2,8 @@
 // The page scrolls as any page does; everything here is worked out from where it stands.
 import { BoxGeometry, Color, EdgesGeometry, Group, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Plane, PlaneGeometry, Quaternion, Raycaster, ShadowMaterial, Vector2, Vector3, type Material, type Object3D } from 'three';
 import { BODY, CELLS, makeFrame, makePart } from './parts';
-import { canDraw, clamp, lerp, params, ss, Stage } from './stage';
+import { canDraw, params } from './can';
+import { clamp, lerp, ss, Stage } from './stage';
 import { LOOKS } from '../data/looks';
 import { snapSound } from '../scripts/sound';
 
