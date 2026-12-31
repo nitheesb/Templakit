@@ -15,6 +15,8 @@ jobs:
       - run: npm ci
       - run: npx astro check
       - run: npm run build
+      # The built site in the runner's own Chrome: every page, the 3D and what replaces it.
+      - run: npm run test:browser
       - run: python3 content/kits/guard-hooks/files/.claude/hooks/test_guard_hooks.py
       - run: python3 content/kits/agent-crew/files/.claude/hooks/test_kubectl_readonly.py
       - run: pip install -r content/kits/mcp-server-starter/files/mcp-server/requirements.txt && python3 -m pytest content/kits/mcp-server-starter/files/mcp-server

@@ -45,6 +45,7 @@ npm ci
 npm run dev       # local copy
 npm run check     # types
 npm run build     # makes the zips, then dist/
+CHROME=/path/to/chrome npm run test:browser   # the built site in a browser; without CHROME, the installed Chrome
 ```
 
 ## Where things are
