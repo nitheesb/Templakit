@@ -10,10 +10,13 @@ concurrency:
 
 jobs:
   review:
-    # Skip drafts and forks. Forks get no secrets.
+    # Skip drafts, forks (they get no secrets) and bots such as Dependabot, which
+    # the action refuses.
     if: |
       !github.event.pull_request.draft &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.type != 'Bot' &&
+      github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

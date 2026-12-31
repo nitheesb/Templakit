@@ -23,8 +23,15 @@ commits. To stop pushes, add `--disallowedTools "Bash(git push:*)"` to
 `claude_args`. Protect your main branch.
 
 By default only users with write access can trigger a run, and pull requests
-from forks are skipped. Issue and comment text from anyone can still be read by
+from forks are skipped. So are pull requests opened by bots such as Dependabot
+and Renovate: the action refuses bots unless you list them in `allowed_bots`, and
+the run would fail. To review them, add that input and remove the two bot lines
+from the `if:` in `claude-review.yml`. Dependabot runs also need the key saved as
+a Dependabot secret. Issue and comment text from anyone can still be read by
 Claude, so treat it as untrusted.
+
+One mention runs at a time on each issue or pull request, and GitHub keeps one more
+waiting. If a third comes in, the waiting one is cancelled.
 
 ## Cost
 

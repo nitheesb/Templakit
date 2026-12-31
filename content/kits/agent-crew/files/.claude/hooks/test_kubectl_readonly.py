@@ -15,6 +15,11 @@ ALLOWED = [
     "kubectl get events --sort-by=.lastTimestamp -A",
     "kubectl config current-context",
     "kubectl rollout status deployment/web --watch=false",
+    "kubectl get pods -o jsonpath='{.items[*].status.phase}'",
+    "kubectl get pods -o 'jsonpath={.items[?(@.x==\"y\")].metadata.name}'",
+    "kubectl logs web-1 --since-time=2026-01-01T00:00:00Z",
+    "kubectl get pods --request-timeout=5s", "kubectl logs -l app=web --prefix",
+    "kubectl logs --previous=true web-1", "kubectl cluster-info",
 ]
 REFUSED = [
     "kubectl delete pod web-1", "kubectl apply -f x.yaml", "kubectl exec web-1 -- sh",
@@ -24,6 +29,10 @@ REFUSED = [
     "kubectl config view --raw", "kubectl get pods; rm -rf .",
     "kubectl get pods > out.txt", "kubectl logs -f web-1",
     "kubectl get pods --kubeconfig=/tmp/other", "helm list", "",
+    "kubectl cluster-info dump", 'kubectl get pods -o "jsonpath={$(id)}"',
+    "kubectl get pods -o jsonpath={.items}", "kubectl get pods 'a'; id 'b'",
+    """kubectl get pods "it's"; id 'x'""", "kubectl get pods \\'; id \\'",
+    "kubectl get 'secrets' -o jsonpath='{.items}'", "kubectl get pods 'a\nb'",
 ]
 
 

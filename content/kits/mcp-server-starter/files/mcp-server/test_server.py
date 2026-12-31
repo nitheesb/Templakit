@@ -5,6 +5,7 @@ Needs the openssl command line tool to make a throwaway test certificate.
 
 import asyncio
 import os
+import socket
 import ssl
 import subprocess
 import sys
@@ -14,6 +15,9 @@ from pathlib import Path
 
 import pytest
 from mcp import Client, StdioServerParameters
+from mcp.server.mcpserver.exceptions import ToolError
+
+import server as server_module
 
 SERVER = Path(__file__).with_name("server.py")
 
@@ -83,6 +87,29 @@ def test_check_endpoint_reports_untrusted_certificate(https_url):
 def test_check_endpoint_refuses(url):
     _, [result] = call({}, [("check_endpoint", {"url": url})])
     assert result.is_error
+
+
+def resolve_to(monkeypatch, *addresses):
+    monkeypatch.setattr(server_module.socket, "getaddrinfo", lambda host, port, *a, **k: [
+        (socket.AF_INET6 if ":" in ip else socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port))
+        for ip in (addresses if host == "app.test" else [host])
+    ])
+
+
+def test_check_endpoint_tries_the_next_address(monkeypatch):
+    web = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    resolve_to(monkeypatch, "::1", "127.0.0.1")
+    result = server_module.check_endpoint(f"http://app.test:{web.server_port}/")
+    web.shutdown()
+    web.server_close()
+    assert result.get("status") == 204, result
+
+
+def test_check_endpoint_refuses_if_any_address_is_link_local(monkeypatch):
+    resolve_to(monkeypatch, "127.0.0.1", "169.254.169.254")
+    with pytest.raises(ToolError, match="link-local"):
+        server_module.check_endpoint("http://app.test/")
 
 
 def test_tail_log_returns_last_lines(tmp_path):

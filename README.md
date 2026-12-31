@@ -27,10 +27,10 @@ A pattern-matching hook stops accidents. It does not stop somebody who wants to 
 You need Python 3 and Node 22. These are the commands CI runs.
 
 ```bash
-# Hooks: 22 commands that must be refused, 12 that must pass
+# Hooks: 120 tool calls that must be refused, 70 that must pass
 python3 content/kits/guard-hooks/files/.claude/hooks/test_guard_hooks.py
 
-# The Kubernetes agent's read-only rule
+# The Kubernetes agent's read-only rule: 23 commands refused, 13 allowed
 python3 content/kits/agent-crew/files/.claude/hooks/test_kubectl_readonly.py
 
 # MCP server

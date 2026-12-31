@@ -24,14 +24,26 @@ MAX_LINES = 500
 MAX_BYTES = 64 * 1024
 
 
-def _check_address(host: str, port: int) -> str:
-    """Resolve the host and refuse link-local addresses (cloud metadata)."""
-    address = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)[0][4][0]
-    ip = ipaddress.ip_address(address.split("%")[0])
-    ip = getattr(ip, "ipv4_mapped", None) or ip
-    if ip.is_link_local:
-        raise ToolError(f"refusing link-local address {ip}")
-    return address
+def _checked_addresses(host: str, port: int) -> list[str]:
+    """Resolve the host. Refuse it if any address is link-local (cloud metadata)."""
+    found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    addresses = list(dict.fromkeys(entry[4][0] for entry in found))
+    for address in addresses:
+        ip = ipaddress.ip_address(address.split("%")[0])
+        ip = getattr(ip, "ipv4_mapped", None) or ip
+        if ip.is_link_local:
+            raise ToolError(f"refusing link-local address {ip}")
+    return addresses
+
+
+def _connect_to_first(addresses: list[str], port: int, *args: Any) -> socket.socket:
+    """Try each address in turn, as browsers do: localhost is often ::1 first."""
+    for address in addresses[:-1]:
+        try:
+            return socket.create_connection((address, port), *args)
+        except OSError:
+            continue
+    return socket.create_connection((addresses[-1], port), *args)
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -47,7 +59,7 @@ def check_endpoint(url: str) -> dict[str, Any]:
     https = parts.scheme == "https"
     port = parts.port or (443 if https else 80)
     try:
-        address = _check_address(parts.hostname, port)
+        addresses = _checked_addresses(parts.hostname, port)
     except OSError as error:
         raise ToolError(f"cannot resolve {parts.hostname}: {error}") from error
     path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
@@ -59,9 +71,9 @@ def check_endpoint(url: str) -> dict[str, Any]:
         )
     else:
         conn = http.client.HTTPConnection(parts.hostname, port, timeout=TIMEOUT_SECONDS)
-    # Connect to the address that was checked, so DNS cannot change in between.
-    conn._create_connection = lambda _addr, *args: socket.create_connection(
-        (address, port), *args
+    # Connect to the addresses that were checked, so DNS cannot change in between.
+    conn._create_connection = lambda _addr, *args: _connect_to_first(
+        addresses, port, *args
     )
 
     result = {"url": url}

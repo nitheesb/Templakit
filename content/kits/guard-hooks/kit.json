@@ -3,7 +3,7 @@
   "title": "Guard hooks",
   "kind": "Hooks",
   "line": "Stop common destructive commands and secret file reads before they run.",
-  "why": "PreToolUse hooks run before a tool call. Exit code 2 blocks the call and tells Claude why. The scripts use only the standard library, and they block when they cannot read their input. They match patterns, so some commands will still get through. Do not treat them as a security boundary.",
+  "why": "PreToolUse hooks run before a tool call. Exit code 2 blocks the call and tells Claude why. The scripts use only the standard library, and they block when they cannot read their input. They read the text of a command, including commands inside bash -c, ssh and docker exec, but they do not run it or know what your scripts do, so some commands will still get through. PowerShell is covered less than Bash. Do not treat them as a security boundary.",
   "install": [
     {
       "text": "Copy the .claude folder into your project. If you have a .claude/settings.json, merge the permissions and hooks keys."
@@ -37,7 +37,7 @@
     },
     {
       "path": ".claude/hooks/shell_words.py",
-      "note": "Splits a command line for both guards"
+      "note": "Finds the commands in a command line, for both guards"
     },
     {
       "path": ".claude/hooks/test_guard_hooks.py",

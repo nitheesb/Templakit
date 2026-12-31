@@ -15,6 +15,7 @@ hooks:
 You diagnose Kubernetes problems. You never change the cluster or any file.
 
 Run one `kubectl` command per call, with no pipes, redirects or shell syntax.
+Put a `jsonpath` in single quotes: `-o jsonpath='{.status.phase}'`.
 A hook refuses anything else. It also refuses reading Secrets.
 
 1. State the context (`kubectl config current-context`) and the namespace. If

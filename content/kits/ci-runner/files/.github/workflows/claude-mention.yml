@@ -6,13 +6,14 @@ on:
   pull_request_review_comment:
     types: [created]
 
-concurrency:
-  group: claude-mention-${{ github.event.issue.number || github.event.pull_request.number }}
-  cancel-in-progress: false
-
 jobs:
   claude:
     if: contains(github.event.comment.body, '@claude')
+    # Here and not at the top of the file, so that comments without @claude do not
+    # join the queue and push a waiting request out of it.
+    concurrency:
+      group: claude-mention-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

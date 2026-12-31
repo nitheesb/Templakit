@@ -15,15 +15,19 @@ PAIRS = {("auth", "can-i"), ("config", "current-context"),
          ("config", "get-contexts"), ("rollout", "status"), ("rollout", "history")}
 VALUE_FLAGS = {"-n", "--namespace", "-o", "--output", "-l", "--selector", "-c",
                "--container", "--context", "--tail", "--since", "--sort-by",
-               "--field-selector", "--for", "--types", "--revision"}
+               "--field-selector", "--for", "--types", "--revision",
+               "--since-time", "--request-timeout"}
 SWITCHES = {"-A", "--all-namespaces", "--all-containers", "-p", "--previous",
             "--show-labels", "--containers", "--recursive", "--list",
-            "--no-headers", "--timestamps", "--watch=false"}
+            "--no-headers", "--timestamps", "--watch=false", "--previous=true",
+            "--prefix"}
+QUOTED = re.compile(r"""("[^"]*")|'[^'\n]*'""")
 SHELL_SYNTAX = re.compile(r"[;&|<>`$\n\\(){}]")
 
 
 def refusal(command):
-    if SHELL_SYNTAX.search(command):
+    # In single quotes the shell takes everything as it is: '{.items[*].status}'
+    if SHELL_SYNTAX.search(QUOTED.sub(r"\1", command)):
         return "shell syntax is not allowed"
     words = shlex.split(command)
     if words[:1] != ["kubectl"]:
@@ -46,7 +50,9 @@ def refusal(command):
     if not positional:
         return "no kubectl command found"
     verb = positional[0]
-    if verb not in VERBS and tuple(positional[:2]) not in PAIRS:
+    allowed = (verb in VERBS or tuple(positional[:2]) in PAIRS
+               or positional == ["cluster-info"])  # not "cluster-info dump"
+    if not allowed:
         return f"'{' '.join(positional[:2])}' is not a read-only command"
     for word in positional[1:]:
         for kind in word.lower().split(","):
