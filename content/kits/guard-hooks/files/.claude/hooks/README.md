@@ -30,6 +30,8 @@ through, and so will other things:
 - A script or program that does the damage: `python3 cleanup.py`, `make nuke`,
   `python3 -c "open('.env')"`.
 - Indirection: `T=/; rm -rf "$T"`, `cat .en*`, `find / -delete`, an alias.
+- A `cd` inside brackets is read as lasting: `(cd /tmp/x && ls); rm -rf *` in your home
+  directory is let through.
 - A command after a launcher the hook does not know, without `--`, `exec` or `run`
   in it: `mytool terraform destroy`.
 - A search over a whole folder that happens to include a secret file.
