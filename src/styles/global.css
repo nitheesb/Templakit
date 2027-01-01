@@ -100,5 +100,5 @@ html:not(.live) [data-sound] { display: none; }
 .packnote { padding: 0 var(--pad) clamp(50px, 8vh, 90px); } .packnote p { max-width: 62ch; font-size: 19px; } .packnote a { font-weight: 700; text-underline-offset: 4px; }
 @media (max-width: 859px) { .packrow { grid-template-columns: 1fr; } .khero--pack { min-height: 100svh; } .khero--pack .shot { height: 50svh; width: auto; top: 29%; } }
 .kbody section p + p { margin-top: 1em; } .khero__t .soon { max-width: 46ch; }
-@media (max-width: 350px) { .top { font-size: 15px; } .top .places { gap: 11px; } }
+@media (max-width: 350px) { .top { gap: 0 8px; font-size: 15px; } .top .places { gap: 9px; } }
 @media (max-width: 859px) and (max-height: 700px) { .live .panel .line:has(+ .proof) { display: none; } }

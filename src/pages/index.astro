@@ -12,7 +12,7 @@ const schema = [
 ];
 ---
 <Base title="nithees.kits: free kits for Claude Code" description="Six free kits for Claude Code: prompts, an MCP server, guard hooks, ops skills, a CI runner and three subagents. Copy the files or download a zip." schema={schema} bodyClass="home">
-  <!-- Which page this is, before anything is painted: the 3D story, or plain posters (home.ts checks again). -->
+  <!-- Which page this is, before anything is painted: the 3D story, or plain posters (the script at the end checks again). -->
   <script is:inline>(function () { var d = document.documentElement; d.classList.add('js'); try {
     var three = /[?&]3d\b/.test(location.search); if (innerHeight < 300 || (matchMedia('(prefers-reduced-motion: reduce)').matches && !three)) return;
     if (!three && (sessionStorage.getItem('nk-slow') || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2)) return;
@@ -68,5 +68,11 @@ const schema = [
   <nav class="ticks" aria-label="Parts">
     <a href="#main"><span>Start</span></a>{kits.map((k) => <a href={`#${k.slug}`}><span>{k.title}</span></a>)}<a href="#t-end"><span>All together</span></a>
   </nav>
-  <script>import '../gl/home';</script>
+  <script>
+    // three.js and the story are downloaded only where they will be drawn. If they do not arrive, the posters are the page.
+    import { calm, canDraw, params } from '../gl/can';
+    const plain = () => { document.documentElement.classList.remove('live'); document.documentElement.classList.add('plain'); };
+    if ((calm && !params.has('3d')) || !canDraw() || innerHeight < 300) plain();
+    else import('../gl/home').catch((err) => { console.warn('3D not loaded', err); plain(); });
+  </script>
 </Base>

@@ -2,12 +2,12 @@
 // The page scrolls as any page does; everything here is worked out from where it stands.
 import { BoxGeometry, Color, EdgesGeometry, Group, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Plane, PlaneGeometry, Quaternion, Raycaster, ShadowMaterial, Vector2, Vector3, type Material, type Object3D } from 'three';
 import { BODY, CELLS, makeFrame, makePart } from './parts';
-import { canDraw, params } from './can';
+import { calm, params } from './can';
 import { clamp, lerp, ss, Stage } from './stage';
 import { LOOKS } from '../data/looks';
 import { snapSound } from '../scripts/sound';
 
-const html = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, still = params.has('still');
+const html = document.documentElement, still = params.has('still');
 const plain = () => { html.classList.remove('live'); html.classList.add('plain'); };
 
 function start() {
@@ -172,9 +172,5 @@ function start() {
   if (params.has('debug')) (window as unknown as { tk: unknown }).tk = { stage, st, step, burst };
 }
 
-if (calm && !params.has('3d')) plain();
-else if (!canDraw() || innerHeight < 300) plain();
-else {
-  html.classList.add('live');
-  try { start(); } catch (err) { console.warn('3D unavailable', err); plain(); }
-}
+html.classList.add('live');
+try { start(); } catch (err) { console.warn('3D unavailable', err); plain(); }
