@@ -1,13 +1,15 @@
 // Renderer, light and camera shared by the home page and the kit pages.
 import { NeutralToneMapping, DirectionalLight, HemisphereLight, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene, WebGLRenderer } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { params } from './can';
+import { Pace, rememberSlow } from './pace';
 
 export const FOV = 28, CAM = 13;
 export class Stage {
   renderer: WebGLRenderer; scene = new Scene(); camera = new PerspectiveCamera(FOV, 1, 0.1, 80);
   w = 1; h = 1; view = { w: 1, h: 1 }; private cap = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 2 : 1.75);
-  private frames = 0; private spent = 0; private last = 0; private raf = 0;
-  constructor(public canvas: HTMLCanvasElement, private step: (dt: number, time: number) => void, onLost: () => void) {
+  private pace = new Pace(); private last = 0; private raf = 0;
+  constructor(public canvas: HTMLCanvasElement, private step: (dt: number, time: number) => void, private onLost: () => void) {
     const r = (this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }));
     r.toneMapping = NeutralToneMapping; r.toneMappingExposure = 1.04; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.setClearColor(0, 0); r.localClippingEnabled = true;
     const pm = new PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; this.scene.environmentIntensity = 0.5; pm.dispose();
@@ -16,7 +18,7 @@ export class Stage {
     this.scene.add(key, new HemisphereLight('#ffffff', '#b9bccb', 0.75));
     this.camera.position.z = CAM; this.resize();
     addEventListener('resize', () => this.resize());
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.stop(); onLost(); }, { once: true });
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.end(); }, { once: true });
     document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.start()));
   }
   resize() {
@@ -27,11 +29,15 @@ export class Stage {
   }
   private frame = (now: number) => {
     this.raf = requestAnimationFrame(this.frame); const ms = now - this.last; this.last = now;
-    // Late frames lower the resolution a step.
-    if (ms < 250) { this.spent += ms; if (++this.frames === 50) { if (this.spent / 50 > 24 && this.cap > 0.8) { this.cap = Math.max(0.8, this.cap * 0.82); this.resize(); } this.frames = this.spent = 0; } }
+    const v = this.pace.frame(ms, this.cap <= 0.8);
+    if (v === 'stop' && !params.has('3d')) { rememberSlow(); this.end(); return; }
+    if (v === 'lower' || v === 'lowest') { this.cap = v === 'lowest' ? 0.8 : Math.max(0.8, this.cap * 0.82); this.resize(); }
     this.step(Math.min(0.05, Math.max(0.001, ms / 1000)), now / 1000); this.renderer.render(this.scene, this.camera);
   };
-  start() { if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); } }
+  start() { if (!this.raf && !this.ended) { this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); } }
+  private ended = false;
+  /** Over for this visit: the pictures take the place. */
+  private end() { this.stop(); this.ended = true; this.onLost(); }
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; }
 }
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));

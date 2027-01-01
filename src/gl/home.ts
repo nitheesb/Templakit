@@ -8,7 +8,7 @@ import { LOOKS } from '../data/looks';
 import { snapSound } from '../scripts/sound';
 
 const html = document.documentElement, still = params.has('still');
-const plain = () => { html.classList.remove('live'); html.classList.add('plain'); };
+const plain = () => { const now = Number(html.dataset.now ?? 0); html.classList.remove('live'); html.classList.add('plain'); if (now > 0) document.querySelectorAll('[data-beat]')[now]?.scrollIntoView(); };
 
 function start() {
   const canvas = document.querySelector<HTMLCanvasElement>('#stage')!, floods = [...document.querySelectorAll<HTMLElement>('.flood')], secs = [...document.querySelectorAll<HTMLElement>('[data-beat]')];
