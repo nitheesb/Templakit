@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
+import { Pace } from '../../src/gl/pace.ts';
 
 const repo = path.resolve(import.meta.dirname, '../..'), dist = path.join(repo, 'dist');
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -97,3 +98,20 @@ test('a computer that claims a good graphics card but draws far too slowly gets 
   await page.waitForFunction(() => !document.documentElement.classList.contains('live'), null, { timeout: 40000 });
   await page.reload(); assert.equal(await page.evaluate(() => document.documentElement.classList.contains('live')), false);
 }));
+
+test('a device that turns out too slow gets the posters, and again on the next visit without the 3D', async () => {
+  // This browser draws in software; with the name hidden that is only found out while the 3D runs. Large, so that it is slow everywhere.
+  const prepare = (page) => page.addInitScript(() => { WebGL2RenderingContext.prototype.getParameter = new Proxy(WebGL2RenderingContext.prototype.getParameter, { apply: (f, gl, [k]) => (k === 0x9246 ? 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 Direct3D11)' : Reflect.apply(f, gl, [k])) }); });
+  await visit('/', { prepare, viewport: { width: 2400, height: 1500 }, deviceScaleFactor: 2 }, async (page, got) => {
+    await has(page, 'plain'); assert.ok(Number(await page.evaluate(() => localStorage.getItem('nk-slow'))) > 0);
+    got.length = 0; await page.reload({ waitUntil: 'load' }); await has(page, 'plain'); assert.deepEqual(got.filter((g) => heavy.includes(g)), []);
+  });
+});
+
+test('late frames: lower, then the plain page; a good device and a pause change nothing', () => {
+  // seconds of frames of `ms`, from a fresh start; the first verdicts given
+  const run = (ms, floor, sec = 12) => { const p = new Pace(), said = []; for (let t = 0; t < sec * 1000; t += ms) { const v = p.frame(ms, floor); if (v) said.push(v); } return said; };
+  assert.deepEqual(run(16.7, false), []); assert.deepEqual(run(33.4, true), [], 'a browser that holds pages at 30'); assert.equal(run(33.4, false)[0], 'lower');
+  assert.equal(run(90, false)[0], 'lowest'); assert.equal(run(90, true)[0], 'stop'); assert.equal(run(1800, true, 30)[0], 'stop');
+  const p = new Pace(); for (let i = 0; i < 200; i++) p.frame(16.7, true); assert.equal(p.frame(60000, true), null);
+});

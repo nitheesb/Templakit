@@ -15,7 +15,7 @@ const schema = [
   <!-- Which page this is, before anything is painted: the 3D story, or plain posters (the script at the end checks again). -->
   <script is:inline>(function () { var d = document.documentElement; d.classList.add('js'); try {
     var three = /[?&]3d\b/.test(location.search); if (innerHeight < 300 || (matchMedia('(prefers-reduced-motion: reduce)').matches && !three)) return;
-    if (!three && (sessionStorage.getItem('nk-slow') || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2)) return;
+    if (!three && (Date.now() - Number(localStorage.getItem('nk-slow') || 0) < 2592e6 || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2)) return;
     var g = document.createElement('canvas').getContext('webgl2'); if (!g) return; var x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
     if (three || !/swiftshader|llvmpipe|softpipe|software|basic render|gma |mobile intel.*express|hd graphics( family| 2000| 2500| 3000)?(?! *\d)|geforce (8|9)\d{3}|radeon hd [2-6]\d{3}|mali-4|powervr sgx/i.test(n)) d.classList.add('live');
   } catch (e) {} })();</script>
