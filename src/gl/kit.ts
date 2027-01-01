@@ -23,6 +23,6 @@ if (canvas && look) {
   canvas.addEventListener('pointerdown', (e) => { if (!e.isPrimary || e.button) return; Object.assign(d, { on: true, x: e.clientX, y: e.clientY, m: 0 }); html.classList.add('dragging'); });
   const up = () => { if (!d.on) return; d.on = false; html.classList.remove('dragging'); if (d.m < 8) { v.set((Math.random() - 0.5) * 6, 5, 3); t.vy = 9; snapSound(0.3); } };
   addEventListener('pointerup', up); addEventListener('pointercancel', () => { d.on = false; html.classList.remove('dragging'); });
-  html.classList.add('live'); stage.start();
+  html.classList.add('live'); stage.resize(); stage.start();   // the canvas has its size only now that it shows
   new IntersectionObserver(([en]) => (en!.isIntersecting ? stage.start() : stage.stop())).observe(canvas);
 }

@@ -64,6 +64,7 @@ flowchart LR
 - `src/data/looks.ts`: colours and robot part of each kit, in scroll order.
 - `src/gl/`: `parts.ts` (the shapes, all code), `stage.ts` (renderer, light), `home.ts` (the story), `kit.ts` (a kit's page).
 - Without WebGL 2, with software drawing, reduced motion or no JavaScript, the page is plain posters with still pictures (`public/shots`). `scripts/shots.mjs` redraws them and the share pictures.
+- Header: the same rule on all four sites. From 701 px the full name with the places beside it; up to 700 px the short name with the places on the right; under 320 px the places go under the name.
 - `?3d` forces the 3D, `?still` settles it at once (for the pictures).
 
 ## Licence

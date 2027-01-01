@@ -6,6 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { unzipSync } from 'fflate';
 import { chromium } from 'playwright-core';
 import { Pace } from '../../src/gl/pace.ts';
 
@@ -53,7 +54,7 @@ test('internal links, anchors and downloads lead somewhere', () => {
 
 for (const p of pages) test(`${p}: no errors, nothing wider than the screen, no accessibility violations, no 3D download`, async () => {
   await visit(p, { bypassCSP: true, reducedMotion: 'reduce' }, async (page, got) => {
-    for (const width of [320, 390, 768, 1280]) {
+    for (const width of [280, 320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 }); await page.waitForTimeout(150);   // the first frame after a resize still has the old widths
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); assert.ok(over <= 0, `${over} px too wide at ${width}`);
       if (width !== 390 && width !== 1280) continue;
@@ -114,4 +115,80 @@ test('late frames: lower, then the plain page; a good device and a pause change 
   assert.deepEqual(run(16.7, false), []); assert.deepEqual(run(33.4, true), [], 'a browser that holds pages at 30'); assert.equal(run(33.4, false)[0], 'lower');
   assert.equal(run(90, false)[0], 'lowest'); assert.equal(run(90, true)[0], 'stop'); assert.equal(run(1800, true, 30)[0], 'stop');
   const p = new Pace(); for (let i = 0; i < 200; i++) p.frame(16.7, true); assert.equal(p.frame(60000, true), null);
+});
+
+const SLUGS = ['prompt-patterns', 'mcp-server-starter', 'guard-hooks', 'ops-skills', 'ci-runner', 'agent-crew'];
+/** The home page with its 3D, settled at once; drawn coarsely, because it is drawn in software here. */
+const story = (width, height, use, query = '?3d&still&debug') => visit(`/${query}`, { viewport: { width, height }, deviceScaleFactor: 0.4 }, async (page) => { await has(page, 'ready'); await page.evaluate(() => document.fonts.ready); await use(page); });
+
+for (const [w, h] of [[1366, 600], [1280, 720], [844, 390], [768, 800], [640, 400], [390, 700], [360, 640], [320, 568]]) test(`3D at ${w} x ${h}: no panel reaches the header, and on a narrow screen no part is behind its panel`, () => story(w, h, async (page) => {
+  const bad = await page.evaluate(async () => {
+    const out = [], secs = [...document.querySelectorAll('[data-beat]')], head = Math.max(...[...document.querySelectorAll('.top a, .top button')].map((e) => e.getBoundingClientRect().bottom)) - 10, top = (i) => secs[i].querySelector('.panel').getBoundingClientRect().top;   // 10: the links are taller than their words
+    secs.forEach((s, i) => { if (i && top(i) < head) out.push(`${s.id || 'end'} starts at ${Math.round(top(i))}, the header ends at ${Math.round(head)}`); });
+    if (innerWidth > 859 || (innerHeight <= 520 && innerWidth >= 560)) return out;
+    for (let i = 1; i <= 6; i++) {
+      scrollTo(0, secs[i].offsetTop + (secs[i].offsetHeight - innerHeight) * 0.35); const { stage, st } = globalThis.tk, half = ['ops-skills', 'guard-hooks', 'ci-runner'].includes(secs[i].id) ? 1.4 : 1.15;
+      let low = 0; for (let n = 0; n < 40; n++) { await new Promise((r) => setTimeout(r, 50)); const was = low; low = innerHeight * (0.5 - (st[i - 1].p.y - half * st[i - 1].s) / stage.view.h); if (n > 4 && Math.abs(was - low) < 0.2) break; }
+      if (low > top(i) + 2) out.push(`${secs[i].id} reaches ${Math.round(low)}, its panel starts at ${Math.round(top(i))}`);
+    }
+    return out;
+  });
+  assert.deepEqual(bad, []);
+}));
+
+test('with the 3D a screen reader finds the title and every kit, wherever the page stands', () => story(800, 500, async (page) => {
+  await page.evaluate(() => scrollTo(0, document.querySelector('.beat--end').offsetTop)); await page.waitForFunction(() => document.documentElement.dataset.now === '7');
+  const names = await page.getByRole('heading').allTextContents();
+  for (const n of ['nithees.kits', 'Prompt patterns', 'MCP starter', 'Guard hooks', 'Ops skills', 'CI runner', 'Agent crew', 'All kits']) assert.ok(names.includes(n), `${n} is missing from ${names}`);
+  assert.equal(await page.getByRole('link', { name: 'Install it' }).count(), 6);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.panel:not(.on) :is(.ln > span, .line, .proof, .go)')].filter((e) => getComputedStyle(e).opacity !== '0' && !e.getAnimations().length).length), 0, 'what is not up is not seen');
+}));
+
+test('with the 3D the Tab key goes through the kits, and a dot at the side takes the focus along', () => story(1000, 600, async (page) => {
+  const at = () => page.evaluate(() => [document.activeElement.closest('[data-beat]')?.id, document.activeElement.textContent.trim()]), up = (i) => page.waitForFunction((n) => document.documentElement.dataset.now === String(n), i, { timeout: 15000 });
+  await page.locator('.beat--hero .btn').focus(); await page.keyboard.press('Tab'); assert.deepEqual(await at(), ['prompt-patterns', 'Install it']); await up(1);
+  await page.locator('.ticks a').nth(3).focus(); await page.keyboard.press('Enter'); assert.deepEqual(await at(), ['guard-hooks', 'Guard hooks']); await up(3);
+  await page.keyboard.press('Tab'); assert.deepEqual(await at(), ['guard-hooks', 'Install it']);
+}));
+
+test('the picture of the frame is whole: nothing touches its edges', () => visit('/', { reducedMotion: 'reduce' }, async (page) => {
+  const touched = await page.evaluate(async () => {
+    const img = new Image(); img.src = '/shots/frame.webp'; await img.decode(); const c = document.createElement('canvas'), w = (c.width = img.naturalWidth), h = (c.height = img.naturalHeight), g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    return Object.entries({ top: [0, 0, w, 1], bottom: [0, h - 1, w, 1], left: [0, 0, 1, h], right: [w - 1, 0, 1, h] }).filter(([, r]) => g.getImageData(...r).data.some((v, i) => i % 4 === 3 && v > 8)).map(([k]) => k);
+  });
+  assert.deepEqual(touched, []);
+}));
+
+test('the last letter of the big title is not cut', () => visit('/', { reducedMotion: 'reduce' }, async (page) => {
+  for (const width of [390, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 }); await page.waitForTimeout(150);
+    const spare = await page.evaluate(() => { const ln = document.querySelector('h1 .ln'), r = document.createRange(); r.selectNodeContents(ln); return (ln.getBoundingClientRect().right - r.getClientRects()[r.getClientRects().length - 1].right) / parseFloat(getComputedStyle(ln).fontSize); });
+    assert.ok(spare > 0.065, `at ${width} only ${spare.toFixed(3)} em are left for the letter, which stands out by 0.065`);
+  }
+}));
+
+test('a kit page without JavaScript has no dead Copy button', () => visit('/kits/guard-hooks', { javaScriptEnabled: false }, async (page) => {
+  assert.equal(await page.locator('[data-copy]:visible').count(), 0); assert.ok(await page.getByText('python3 .claude/hooks/test_guard_hooks.py').first().isVisible());
+}));
+
+test('on a kit page the words are never on the picture, and the 3D is not stretched', async () => {
+  const sizes = [[320, 568], [390, 700], [390, 844], [640, 400], [844, 390], [1280, 600]];
+  for (const slug of SLUGS) await visit(`/kits/${slug}`, { reducedMotion: 'reduce' }, async (page) => { for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(100);
+    // The picture is square with room round the part, so its inner part counts.
+    const over = await page.evaluate(() => { const p = document.querySelector('.khero .shot').getBoundingClientRect(), l = p.left + p.width * 0.2, r = p.right - p.width * 0.2, t = p.top + p.height * 0.06, b = p.bottom - p.height * 0.06; return [...document.querySelectorAll('.khero__t :is(h1, p.line, a)')].filter((e) => { const q = document.createRange(); q.selectNodeContents(e); return [...q.getClientRects()].some((c) => c.right > l && c.left < r && c.bottom > t && c.top + c.height * 0.15 < b); }).map((e) => e.textContent); });
+    assert.deepEqual(over, [], `${slug} at ${width} x ${height}`);
+  } });
+  await visit('/kits/guard-hooks?3d', { ...small }, async (page) => { await has(page, 'live'); const c = await page.evaluate(() => { const e = document.querySelector('#part'); return e.width / e.height / (e.clientWidth / e.clientHeight); }); assert.ok(Math.abs(c - 1) < 0.02, `stretched by ${c}`); });
+});
+
+test('the header keeps the rule of all four sites: full name and places on the left from 701 px, short name and places on the right below', () => visit('/', { reducedMotion: 'reduce' }, async (page) => {
+  const look = async (width) => { await page.setViewportSize({ width, height: 800 }); await page.waitForTimeout(150); return page.evaluate(() => { const m = document.querySelector('.mark').getBoundingClientRect(), p = document.querySelector('.places').getBoundingClientRect(); return { full: document.querySelector('.mark span').offsetWidth > 0, gap: p.left - m.right, right: innerWidth - p.right, under: p.top > m.top + 10 }; }); };
+  for (const w of [701, 768, 844, 1280]) { const l = await look(w); assert.ok(l.full && l.gap < 46 && !l.under, `${w}: ${JSON.stringify(l)}`); }
+  for (const w of [320, 390, 700]) { const l = await look(w); assert.ok(!l.full && l.right < 29 && !l.under, `${w}: ${JSON.stringify(l)}`); }
+  assert.ok((await look(319)).under);
+}));
+
+test('the zips hold the kits and nothing that a test run left behind', () => {
+  for (const slug of SLUGS) assert.deepEqual(Object.keys(unzipSync(fs.readFileSync(path.join(dist, 'download', `${slug}.zip`)))).filter((f) => /__pycache__|\.pytest_cache|\.pyc$|\.DS_Store/.test(f)), [], slug);
 });

@@ -4,7 +4,7 @@ import '@fontsource-variable/geist-mono/wght.css';
 import '../styles/global.css';
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 interface Props { title: string; description: string; image?: string; imageAlt?: string; noindex?: boolean; schema?: object[]; bodyClass?: string; style?: string }
-const { title, description, image = '/og/home.jpg?v=4', imageAlt = 'Six plastic robot parts on a moulded frame', noindex, schema, bodyClass, style } = Astro.props;
+const { title, description, image = '/og/home.jpg?v=5', imageAlt = 'Six plastic robot parts on a moulded frame', noindex, schema, bodyClass, style } = Astro.props;
 const url = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/', Astro.site).href;
 ---
 <!doctype html>

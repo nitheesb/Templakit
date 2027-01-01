@@ -13,7 +13,7 @@ const schema = [
   { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'nithees.kits', item: 'https://kits.nithees.cv/' }, { '@type': 'ListItem', position: 2, name: kit.title, item: url }] },
 ];
 ---
-<Base title={`${kit.title}, a free kit for Claude Code | nithees.kits`} description={`${kit.line} Free to copy or download, for Claude Code.`} image={`/og/${kit.slug}.jpg?v=4`} imageAlt={`${kit.title}: ${kit.look.piece.toLowerCase()} of the robot`} schema={schema} bodyClass="kit" style={`--ground:${kit.look.ground};--c:${kit.look.color};--on:${kit.look.ink};--ink:${kit.look.ink}`}>
+<Base title={`${kit.title}, a free kit for Claude Code | nithees.kits`} description={`${kit.line} Free to copy or download, for Claude Code.`} image={`/og/${kit.slug}.jpg?v=5`} imageAlt={`${kit.title}: ${kit.look.piece.toLowerCase()} of the robot`} schema={schema} bodyClass="kit" style={`--ground:${kit.look.ground};--c:${kit.look.color};--on:${kit.look.ink};--ink:${kit.look.ink}`}>
   <main id="main">
     <header class="khero">
       <canvas id="part" data-kit={kit.slug} aria-hidden="true"></canvas>
@@ -22,9 +22,9 @@ const schema = [
     </header>
     <div class="kbody">
       <section aria-labelledby="h-why"><h2 id="h-why">How it works</h2><div><Proof proof={kit.proof} code={kit.slug !== 'ci-runner'} /><p>{kit.why}</p>{kit.needs.length > 0 && <><h3>You need</h3><ul class="needs">{kit.needs.map((n) => <li>{n}</li>)}</ul></>}</div></section>
-      <section aria-labelledby="h-in"><h2 id="h-in">Install</h2><ol class="steps">{kit.install.map((s, i) => <li><p>{s.text}</p>{s.code && <div class="code"><div class="bar"><button type="button" data-copy aria-label={`Copy the commands of step ${i + 1}`}>Copy</button></div><Code code={s.code} lang="bash" theme="github-dark-default" /></div>}</li>)}</ol></section>
+      <section aria-labelledby="h-in"><h2 id="h-in">Install</h2><ol class="steps">{kit.install.map((s, i) => <li><p>{s.text}</p>{s.code && <div class="code"><div class="bar"><button type="button" data-copy hidden aria-label={`Copy the commands of step ${i + 1}`}>Copy</button></div><Code code={s.code} lang="bash" theme="github-dark-default" /></div>}</li>)}</ol></section>
       <section aria-labelledby="files" class="files"><h2 id="files">Files</h2><div>{kit.files.map((f, i) => (
-        <details open={i === 0}><summary><span class="fp">{f.path}</span><span class="fn">{f.note}</span></summary><div class="code"><div class="bar"><button type="button" data-copy aria-label={`Copy ${f.path}`}>Copy</button></div><Code code={f.code.trimEnd()} lang={langOf(f.path)} theme="github-dark-default" /></div></details>
+        <details open={i === 0}><summary><span class="fp">{f.path}</span><span class="fn">{f.note}</span></summary><div class="code"><div class="bar"><button type="button" data-copy hidden aria-label={`Copy ${f.path}`}>Copy</button></div><Code code={f.code.trimEnd()} lang={langOf(f.path)} theme="github-dark-default" /></div></details>
       ))}</div></section>
     </div>
     {['ops-skills', 'ci-runner', 'agent-crew'].includes(kit.slug) && <aside class="packnote" aria-label={pack.name}><p><a href="/platform-pack">{pack.name}</a>: {pack.line} A paid pack for the platform underneath.</p></aside>}
@@ -36,10 +36,10 @@ const schema = [
     import { calm, canDraw, params } from '../../gl/can';
     if ((!calm || params.has('3d')) && canDraw()) void import('../../gl/kit');
     const said = document.querySelector<HTMLElement>('.said')!;
-    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) b.addEventListener('click', async () => {
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) { b.hidden = false; b.addEventListener('click', async () => {
       const t = b.closest('.code')!.querySelector('pre')!.textContent ?? '';
       try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; said.textContent = b.getAttribute('aria-label')!.replace('Copy', 'Copied'); } catch { b.textContent = 'Select and copy'; said.textContent = 'Copying did not work. Select the text and copy it.'; }
       setTimeout(() => { b.textContent = 'Copy'; said.textContent = ''; }, 1800);
-    });
+    }); }
   </script>
 </Base>

@@ -4,7 +4,9 @@ import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'n
 import path from 'node:path';
 const ROOT = 'content/kits', OUT = 'public/download';
 mkdirSync(OUT, { recursive: true });
-const walk = (d) => readdirSync(d).flatMap((f) => { const p = path.join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+// What Python and the Mac leave behind on a computer where the tests ran is not part of a kit.
+const LEFT = /^(__pycache__|\.pytest_cache|\.DS_Store)$|\.pyc$/;
+const walk = (d) => readdirSync(d).filter((f) => !LEFT.test(f)).flatMap((f) => { const p = path.join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const license = readFileSync('content/LICENSE');
 for (const slug of readdirSync(ROOT)) {
   const base = path.join(ROOT, slug, 'files'), files = { [`${slug}/LICENSE`]: license };

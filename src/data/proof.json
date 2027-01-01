@@ -15,11 +15,11 @@
     ]
   },
   "mcp-server-starter": {
-    "lead": "It reads the logs you list, by name, and nothing else",
+    "lead": "The log tool reads the logs you list, by name",
     "rows": [
       {
         "a": "tail_log(\"sample\", 1)",
-        "b": "ERROR request failed: connection pool exhausted",
+        "b": "… ERROR request failed: connection pool exhausted",
         "ok": true
       },
       {
@@ -44,7 +44,7 @@
       },
       {
         "a": "rm -rf ./build",
-        "b": "Allowed",
+        "b": "Not blocked",
         "ok": true
       }
     ]
@@ -73,12 +73,12 @@
     "lead": "What starts it, and what you get",
     "rows": [
       {
-        "a": "A pull request opens",
+        "a": "A pull request opens, not as a draft",
         "b": "Each finding as an inline comment",
         "ok": true
       },
       {
-        "a": "A comment says @claude",
+        "a": "Someone with write access comments @claude",
         "b": "An answer in the same place",
         "ok": true
       },

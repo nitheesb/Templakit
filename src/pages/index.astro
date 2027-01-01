@@ -27,7 +27,7 @@ const schema = [
   <main id="main">
     <section class="beat beat--hero" data-beat style="--on:#14110f">
       <div class="panel on">
-        <h1><span class="ln"><span>nithees.kits</span></span></h1>
+        <h1 tabindex="-1"><span class="ln"><span>nithees.kits</span></span></h1>
         <p class="lede">Six free kits for Claude Code. Copy one into your repo and change what you need.</p>
         <p class="go"><a class="btn" href="#kits">See all the kits</a><span class="cue">Scroll to take it apart</span></p>
       </div>
@@ -36,7 +36,7 @@ const schema = [
     {kits.map((k) => (
       <section class="beat" id={k.slug} data-beat style={`--on:${k.look.ink};--ground:${k.look.ground};--c:${k.look.color}`} aria-labelledby={`t-${k.slug}`}>
         <div class="panel">
-          <h2 id={`t-${k.slug}`}><span class="ln"><span>{k.title}</span></span></h2>
+          <h2 id={`t-${k.slug}`} tabindex="-1"><span class="ln"><span>{k.title}</span></span></h2>
           <p class="line">{k.line}</p>
           <Proof proof={k.proof} code={k.slug !== 'ci-runner'} />
           <p class="go"><a class="btn" href={`/kits/${k.slug}#h-in`}>Install it</a><a class="dl" href={`/kits/${k.slug}`}>Read every file</a><a class="dl" href={k.zip} download>Download zip</a></p>
@@ -46,7 +46,7 @@ const schema = [
     ))}
     <section class="beat beat--end" data-beat style="--on:#14110f;--ground:#ffc21a" aria-labelledby="t-end">
       <div class="panel">
-        <h2 id="t-end"><span class="ln"><span>All six </span></span><span class="ln"><span>together</span></span></h2>
+        <h2 id="t-end" tabindex="-1"><span class="ln"><span>All six </span></span><span class="ln"><span>together</span></span></h2>
         <p class="line">The kits don’t depend on each other. Use one, or put all six in the same repo.</p>
         <p class="go"><button type="button" class="btn" data-burst>Take it apart</button></p>
       </div>

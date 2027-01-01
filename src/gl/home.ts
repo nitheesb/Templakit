@@ -17,7 +17,9 @@ function start() {
   const parts = LOOKS.map((l) => makePart(l.part, l.color));
   // Each part follows its place on a spring, so it snaps and settles; a push (a click) goes through the same spring.
   const st = parts.map(() => ({ p: new Vector3(), v: new Vector3(), r: new Vector3(), w: new Vector3(), s: 1, sv: 0, on: false, snapped: false }));
-  const stage = new Stage(canvas, step, plain), narrow = () => stage.w / stage.h < 0.85 || params.has('center');
+  const stage = new Stage(canvas, step, plain), narrow = () => stage.w / stage.h < 0.85 || across.matches || params.has('center');
+  // Where the panel takes the whole width the part stands above it. The same widths stand in global.css.
+  const across = matchMedia('(max-width: 559px), (max-width: 859px) and (min-height: 521px)');
   stage.scene.add(spin); spin.add(frame, body); parts.forEach((p) => body.add(p.group));
   const floor = new Mesh(new PlaneGeometry(30, 30), new ShadowMaterial({ opacity: 0.2 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; stage.scene.add(floor);
   const eyeMat = parts[0]!.eyes!.children.map((e) => (e as Mesh).material as MeshBasicMaterial), OFF = new Color('#3a3c44'), LIT = new Color('#fff3c4');
@@ -62,8 +64,10 @@ function start() {
   addEventListener('pointerup', (e) => drop(e, true)); addEventListener('pointercancel', (e) => drop(e, false));
 
   // ---- where the story stands
-  let tops: number[] = [], hs: number[] = [], vh = innerHeight;
-  const measure = () => { vh = innerHeight; tops = secs.map((s) => s.offsetTop); hs = secs.map((s) => s.offsetHeight); };
+  let tops: number[] = [], hs: number[] = [], over: number[] = [], head = 0, vh = innerHeight;
+  const measure = () => { vh = innerHeight; tops = secs.map((s) => s.offsetTop); hs = secs.map((s) => s.offsetHeight); head = (document.querySelector('.top')!.getBoundingClientRect().bottom - 6) / vh; over = panels.map((p) => p.getBoundingClientRect().top / vh); };
+  /** On a narrow screen: keeps what reaches `up` and `down` (times its scale) from its middle between the header and the panel of beat i. Returns the scale and the middle. */
+  const fit = (i: number, scale: number, y: number, up: number, down: number) => { const H = stage.view.h, top = H * (0.5 - head), low = H * (0.5 - over[i]!), s = Math.max(0.1, Math.min(scale, (top - low) / (up + down))); return { s, y: Math.min(top - up * s, Math.max(low + down * s, y)) }; };
   measure(); addEventListener('resize', measure); document.fonts?.ready.then(measure);
   /** 0..1 while beat i comes up over one screen of scrolling. */
   const come = (i: number, y: number) => (i === 0 ? 1 : clamp((y + vh - tops[i]!) / vh));
@@ -101,7 +105,7 @@ function start() {
     frame.visible = out < 0.985; frame.updateMatrixWorld();
 
     // The robot's own place at the end.
-    const bs = nw ? Math.min(vw / 3.7, vhU / 7.9) : Math.min(vhU / 6, vw / 7.4), bx = nw ? 0 : vw * 0.17, by = (nw ? vhU * 0.15 : -0.05 * vhU + 0.35 * bs) + gone * vhU, by0 = by - 2.42 * bs;
+    const own = nw ? fit(end, Math.min(vw / 3.7, vhU / 7.9), vhU * 0.15, 2.35, 2.5) : null, bs = own ? own.s : Math.min(vhU / 6, vw / 7.4), bx = nw ? 0 : vw * 0.17, by = (own ? own.y : -0.05 * vhU + 0.35 * bs) + gone * vhU, by0 = by - 2.42 * bs;
     const yaw = turn.yaw + (calm ? 0 : ptr.x * 0.35) + lerp(-0.9, -0.22, inEnd), hop = calm ? 0 : Math.sin(time * 2.1) * 0.02 * inEnd;
     floor.position.y = by0; floor.visible = e[end]! > 0.5; (floor.material as ShadowMaterial).opacity = 0.22 * ss(0.5, 1, e[end]!) * (1 - gone);
 
@@ -112,7 +116,7 @@ function start() {
         // On the frame: it twists on its gates just before it goes.
         const tw = ss(0.08, 0.3, mine); P.set(c[0], c[1], c[2]).applyMatrix4(frame.matrixWorld); R.set(frame.rotation.x, frame.rotation.y + (calm ? 0 : Math.sin(mine * 60) * 0.3 * tw), frame.rotation.z + tw * 0.5); sc = fs * grow * 0.9;
       } else {
-        const inn = ss(0.3, 0.85, mine), tallOne = part.name === 'legs' || part.name === 'hook' || part.name === 'claw', big = (nw ? vhU / (tallOne ? 9.6 : 7.8) : vhU / (tallOne ? 3.5 : 2.9)), fx = nw ? 0 : vw * 0.19, fy = nw ? vhU * 0.235 : -0.02 * vhU;
+        const inn = ss(0.3, 0.85, mine), tallOne = part.name === 'legs' || part.name === 'hook' || part.name === 'claw', room = tallOne ? 1.5 : 1.25, place = nw ? fit(i + 1, vhU / (tallOne ? 9.6 : 7.8), vhU * 0.235, room, room) : null, big = place ? place.s : vhU / (tallOne ? 3.5 : 2.9), fx = nw ? 0 : vw * 0.19, fy = place ? place.y : -0.02 * vhU;
         const roll = calm ? 0 : (y - tops[i + 1]!) / vh;
         P.set(fx, fy, 1.2 * Math.sin(inn * Math.PI)); R.set(0.16 - ptr.y * 0.2 + turn.pitch, -0.5 + roll * 1.15 + ptr.x * 0.35 + turn.yaw + (1 - inn) * -3.2, 0.08); sc = lerp(fs * 0.9, big, inn);
         // Then away to one side, waiting out of sight until the robot is built.
@@ -165,7 +169,11 @@ function start() {
   }
 
   // Where the links to a kit land: the middle of its beat.
-  ticks.forEach((t, i) => t.addEventListener('click', (ev) => { ev.preventDefault(); scrollTo({ top: tops[i]! + (i ? (hs[i]! - vh) * (i === N + 1 ? 0.95 : 0.35) : 0), behavior: calm ? 'auto' : 'smooth' }); }));
+  const go = (i: number) => scrollTo({ top: tops[i]! + (i ? (hs[i]! - vh) * (i === N + 1 ? 0.95 : 0.35) : 0), behavior: calm ? 'auto' : 'smooth' });
+  // The focus goes along, so the next Tab is the kit's own first link.
+  ticks.forEach((t, i) => t.addEventListener('click', (ev) => { ev.preventDefault(); go(i); panels[i]!.querySelector<HTMLElement>('h1, h2')!.focus({ preventScroll: true }); }));
+  // What gets the focus in a panel that is not up brings its beat up.
+  panels.forEach((p, i) => p.addEventListener('focusin', () => { if (html.classList.contains('live') && (scrollY < tops[i]! - vh / 2 || scrollY > tops[i]! + hs[i]! - vh * (i === N + 1 ? 1 : 0.5))) go(i); }));
   html.classList.add('ready'); html.classList.remove('plain');
   if (still) { step(0.016, 0); }
   stage.start();

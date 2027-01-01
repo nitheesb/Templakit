@@ -26,7 +26,7 @@
   "files": [
     {
       "path": ".github/workflows/claude-review.yml",
-      "note": "Reviews pull requests with inline comments, except from forks and bots"
+      "note": "Reviews pull requests with inline comments, except drafts and those from forks and bots"
     },
     {
       "path": ".github/workflows/claude-mention.yml",
